@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Companion — Diabetes Lifestyle</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07070e;--s1:#0d0d1a;--s2:#121220;--s3:#181828;--s4:#1e1e32;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);--b3:rgba(255,255,255,0.18);
+  --t1:#eeeef8;--t2:#7878a0;--t3:#44445e;--t4:#28283e;
+  --p:#7c6fff;--p2:#a09eff;--pg:rgba(124,111,255,0.18);--pgs:rgba(124,111,255,0.08);
+  --bl:#3d9eff;--bls:rgba(61,158,255,0.12);
+  --gr:#2dd4a8;--grs:rgba(45,212,168,0.12);
+  --or:#ff9052;--ors:rgba(255,144,82,0.12);
+  --ro:#ff6b8a;--ros:rgba(255,107,138,0.12);
+  --ye:#ffc947;--yes:rgba(255,201,71,0.12);
+  --r:18px;--rsm:12px;--rxs:8px;
+  --f:'Outfit',sans-serif;
+  /* Liquid glass */
+  --glass:rgba(255,255,255,0.04);
+  --glass-border:rgba(255,255,255,0.10);
+  --glass-glow:rgba(124,111,255,0.12);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f);background:var(--bg);color:var(--t1);font-size:15px}
+button{font-family:var(--f);cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:var(--f);color:var(--t1)}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+
+/* ═══════════════ ANIMATIONS ═══════════════ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes slideRight{from{transform:translateX(-24px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(124,111,255,.4)}70%{box-shadow:0 0 0 10px rgba(124,111,255,0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blob{0%,100%{border-radius:60% 40% 30% 70%/60% 30% 70% 40%}50%{border-radius:30% 60% 70% 40%/50% 60% 30% 60%}}
+@keyframes ripple{0%{transform:scale(0);opacity:.6}100%{transform:scale(4);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes checkmark{0%{stroke-dashoffset:50}100%{stroke-dashoffset:0}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* ═══════════════ LIQUID GLASS ═══════════════ */
+.glass{
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(1.8);
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);
+  border:1px solid var(--glass-border);
+}
+.glass-strong{
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(40px) saturate(2);
+  -webkit-backdrop-filter:blur(40px) saturate(2);
+  border:1px solid rgba(255,255,255,0.13);
+  box-shadow:0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.glass-card{
+  background:linear-gradient(135deg,rgba(255,255,255,0.06) 0%,rgba(255,255,255,0.02) 100%);
+  backdrop-filter:blur(20px) saturate(1.6);
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  border:1px solid rgba(255,255,255,0.09);
+  box-shadow:0 4px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06);
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+.glass-card:hover{
+  background:linear-gradient(135deg,rgba(255,255,255,0.09) 0%,rgba(255,255,255,0.04) 100%);
+  border-color:rgba(255,255,255,0.14);
+  box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1);
+  transform:translateY(-2px);
+}
+
+/* ═══════════════ SCREENS ═══════════════ */
+#screen-landing,#screen-auth,#screen-onboard,#screen-app,#screen-payment,#screen-dev{display:none}
+#screen-landing.active{display:block;height:100vh;overflow-y:auto;animation:fadeIn .4s ease}
+#screen-auth.active{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 30% 20%,rgba(124,111,255,.12) 0,transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(61,158,255,.07) 0,transparent 50%),var(--bg);animation:fadeIn .3s ease}
+#screen-onboard.active{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);animation:fadeIn .3s ease}
+#screen-app.active{display:flex;flex-direction:row;height:100vh;overflow:hidden;animation:fadeIn .3s ease}
+#screen-payment.active{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 40% 30%,rgba(124,111,255,.1) 0,transparent 60%),var(--bg);overflow-y:auto;animation:fadeIn .3s ease;padding:24px}
+#screen-dev.active{display:block;height:100vh;overflow-y:auto;background:var(--bg);animation:fadeIn .3s ease}
+
+/* ═══════════════ TOAST ═══════════════ */
+#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-6px);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(20,20,40,.9);border:1px solid var(--b2);border-radius:40px;padding:9px 18px;font-size:12.5px;font-weight:600;z-index:9999;opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+.sb{width:230px;flex-shrink:0;height:100vh;overflow-y:auto;background:linear-gradient(180deg,rgba(13,13,26,.98) 0%,rgba(10,10,20,.99) 100%);border-right:1px solid var(--b1);display:flex;flex-direction:column;position:relative;z-index:100}
+.sb::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(124,111,255,.04) 0%,transparent 40%);pointer-events:none}
+@media(max-width:768px){
+  .sb{position:fixed;top:0;left:0;bottom:0;width:82%;max-width:270px;z-index:300;transform:translateX(-100%);transition:transform .32s cubic-bezier(.4,0,.2,1);pointer-events:none}
+  .sb.open{transform:translateX(0);pointer-events:all}
+}
+.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:299;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.sb-backdrop.on{display:block;pointer-events:all;opacity:1}
+.sb-logo{padding:20px 16px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--b1);flex-shrink:0}
+.lm{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--bl));display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 14px var(--pg);animation:float 4s ease-in-out infinite}
+.lt{font-size:18px;font-weight:900;letter-spacing:-.4px}
+.lt span{background:linear-gradient(135deg,var(--p2),var(--bl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+.sb-grp{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.3px;color:var(--t3);padding:10px 10px 5px;margin-top:4px}
+.sbi{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);width:100%;text-align:left;margin-bottom:2px;position:relative;overflow:hidden}
+.sbi::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--p),var(--bl));opacity:0;transition:opacity .22s ease;border-radius:11px}
+.sbi:hover{color:var(--t1);transform:translateX(3px)}
+.sbi:hover::before{opacity:.08}
+.sbi.on{color:var(--p2);font-weight:700;background:linear-gradient(135deg,rgba(124,111,255,.15),rgba(61,158,255,.08));border:1px solid rgba(124,111,255,.2)}
+.sbi.on::before{opacity:0}
+.sbi-ico{font-size:15px;width:19px;text-align:center;flex-shrink:0;position:relative;z-index:1}
+.sbi span:last-child{position:relative;z-index:1}
+.sb-bottom{padding:10px 8px;border-top:1px solid var(--b1);flex-shrink:0}
+.u-row{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:11px;cursor:pointer;transition:all .22s ease}
+.u-row:hover{background:var(--s2)}
+.u-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--bl));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;box-shadow:0 0 0 2px rgba(124,111,255,.3)}
+.u-name{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-plan-txt{font-size:10px;color:var(--t3);margin-top:1px}
+.pip{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px}
+.pip-free{background:var(--s3);color:var(--t2)}.pip-plus{background:linear-gradient(135deg,rgba(255,201,71,.25),rgba(255,201,71,.1));color:var(--ye);border:1px solid rgba(255,201,71,.2)}.pip-pro{background:linear-gradient(135deg,rgba(124,111,255,.25),rgba(61,158,255,.15));color:var(--p2);border:1px solid rgba(124,111,255,.25)}
+.sb-lang{padding:8px 10px 4px}
+.sb-lang select{width:100%;padding:7px 10px;background:rgba(255,255,255,.04);border:1px solid var(--b1);border-radius:var(--rsm);color:var(--t2);font-size:12px;cursor:pointer;outline:none;backdrop-filter:blur(10px)}
+
+/* ═══════════════ MAIN LAYOUT ═══════════════ */
+.main{flex:1;height:100vh;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.tb{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(7,7,14,.85);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border-bottom:1px solid var(--b1);z-index:50;position:relative}
+.tb-title{font-size:15.5px;font-weight:800;letter-spacing:-.3px}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-plan{font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-border);color:var(--t2);backdrop-filter:blur(10px);cursor:pointer;transition:all .2s}
+.tb-plan:hover{border-color:var(--b2)}
+.tb-add{background:linear-gradient(135deg,var(--p),#5a52cc);color:#fff;padding:8px 16px;border-radius:var(--rsm);font-size:13px;font-weight:700;transition:all .2s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 14px rgba(124,111,255,.35);position:relative;overflow:hidden}
+.tb-add::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);opacity:0;transition:opacity .2s}
+.tb-add:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,111,255,.45)}
+.tb-add:hover::after{opacity:1}
+.tb-add:active{transform:scale(.97)}
+.tb-menu{font-size:20px;color:var(--t2);display:none;padding:5px 7px;border-radius:8px;transition:all .2s}
+.tb-menu:hover{background:var(--s2);color:var(--t1)}
+@media(max-width:768px){.tb-menu{display:block}}
+.pw{flex:1;overflow-y:auto;overflow-x:hidden}
+.pw::-webkit-scrollbar{width:0}
+.page{display:none;padding-bottom:20px}
+.page.on{display:block;animation:fadeUp .3s cubic-bezier(.4,0,.2,1)}
+.pp{padding:14px 20px 0}
+.px{padding:0 20px}
+.ph{font-size:20px;font-weight:900;letter-spacing:-.5px}
+.ps{font-size:11px;color:var(--t3);margin-top:3px}
+
+/* ═══════════════ MOB NAV ═══════════════ */
+.mob-nav{display:none;flex-shrink:0;background:rgba(7,7,14,.92);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border-top:1px solid var(--b1);padding:8px 0 20px;justify-content:space-around}
+@media(max-width:768px){.mob-nav{display:flex}}
+.mn{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--t3);font-size:9.5px;font-weight:600;padding:4px 14px;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);border-radius:10px}
+.mn.on{color:var(--p2)}
+.mn-ico{font-size:21px;transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.mn.on .mn-ico{transform:scale(1.12)}
+.mn-add{background:linear-gradient(135deg,var(--p),var(--bl));border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;margin-top:-18px;box-shadow:0 4px 18px rgba(124,111,255,.5);cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);animation:pulseGlow 3s infinite}
+.mn-add:hover{transform:scale(1.08);box-shadow:0 6px 24px rgba(124,111,255,.6)}
+.mn-add:active{transform:scale(.95)}
+
+/* ═══════════════ METRIC CARDS ═══════════════ */
+.mc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:12px 20px 0}
+@media(max-width:1000px){.mc-grid{grid-template-columns:1fr 1fr}}
+.mc{border-radius:var(--r);padding:13px;cursor:pointer;position:relative;overflow:hidden;transition:all .28s cubic-bezier(.4,0,.2,1)}
+.mc-shine{position:absolute;top:-50%;left:-50%;width:100%;height:100%;background:linear-gradient(135deg,rgba(255,255,255,.08) 0%,transparent 60%);pointer-events:none;transform:rotate(45deg)}
+.mc-glow{position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;border-radius:50%;filter:blur(24px);opacity:.4;pointer-events:none}
+.mc:active{transform:scale(.97)}
+.mc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;position:relative;z-index:1}
+.mc-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.mc-bdg{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px}
+.mc-val{font-size:24px;font-weight:900;letter-spacing:-.5px;line-height:1;position:relative;z-index:1}
+.mc-unit{font-size:10px;color:var(--t2);margin-left:2px}
+.mc-lbl{font-size:9px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.6px;position:relative;z-index:1}
+.mc-bar{height:2px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:10px;overflow:hidden;position:relative;z-index:1}
+.mc-bf{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.mc-sub{font-size:9px;color:var(--t3);margin-top:3px;position:relative;z-index:1}
+
+/* ═══════════════ QUICK ACTIONS ═══════════════ */
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.qa{border-radius:var(--rsm);padding:11px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.qa::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.06);opacity:0;transition:opacity .2s}
+.qa:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.qa:hover::after{opacity:1}
+.qa:active{transform:scale(.95)}
+.qa-ico{font-size:20px;line-height:1;transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.qa:hover .qa-ico{transform:scale(1.15)}
+.qa-lbl{font-size:9.5px;font-weight:600;color:var(--t2);text-align:center;line-height:1.2;position:relative;z-index:1}
+
+/* ═══════════════ SECTIONS ═══════════════ */
+.sec{padding:12px 20px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-t{font-size:14px;font-weight:800;letter-spacing:-.3px}
+.sec-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.sa{font-size:11px;color:var(--p2);padding:4px 9px;border-radius:7px;transition:all .2s;font-weight:600}
+.sa:hover{background:var(--pgs);transform:translateX(2px)}
+
+/* ═══════════════ CARDS ═══════════════ */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);transition:all .25s cubic-bezier(.4,0,.2,1)}
+.cp{padding:16px}
+.card-hover:hover{border-color:var(--b2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+
+/* ═══════════════ CHART BARS ═══════════════ */
+.chart{display:flex;align-items:flex-end;gap:5px;height:90px}
+.cb-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.cb-wrap{flex:1;width:100%;display:flex;align-items:flex-end}
+.cb{width:100%;border-radius:5px 5px 0 0;min-height:3px;transition:height .6s cubic-bezier(.4,0,.2,1)}
+.cb-lbl{font-size:9.5px;color:var(--t3)}
+
+/* ═══════════════ FEED ═══════════════ */
+.fi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--b1);transition:all .2s}
+.fi:last-child{border-bottom:none}
+.fi:hover{transform:translateX(2px)}
+.fi-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.fi-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-meta{font-size:11px;color:var(--t3);margin-top:1px}
+.fi-val{font-size:13px;font-weight:700;color:var(--p2)}
+.fi-time{font-size:10px;color:var(--t3);margin-top:1px}
+
+/* ═══════════════ STREAK ═══════════════ */
+.srow{display:flex;gap:5px;justify-content:center;padding:8px 0}
+.sd{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.sd.done{background:linear-gradient(135deg,rgba(124,111,255,.2),rgba(61,158,255,.15));color:var(--p2);border:1px solid rgba(124,111,255,.25);box-shadow:0 2px 8px rgba(124,111,255,.2)}
+.sd.today{background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;box-shadow:0 4px 14px rgba(124,111,255,.5);animation:pulseGlow 2.5s infinite}
+.sd.miss{background:var(--s3);color:var(--t4)}
+
+/* ═══════════════ BADGES ═══════════════ */
+.bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bgi{display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .2s}
+.bgi:hover{transform:translateY(-2px)}
+.bg-ico{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;transition:all .25s}
+.bg-ico.earn{background:linear-gradient(135deg,rgba(124,111,255,.2),rgba(61,158,255,.15));border:2px solid rgba(124,111,255,.3);box-shadow:0 0 20px rgba(124,111,255,.25)}
+.bg-ico.lock{background:var(--s3);filter:grayscale(1);opacity:.3}
+.bg-chk{position:absolute;bottom:-2px;right:-2px;background:linear-gradient(135deg,var(--p),var(--bl));border-radius:50%;width:16px;height:16px;font-size:8px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);box-shadow:0 2px 6px rgba(124,111,255,.5)}
+.bg-name{font-size:9.5px;font-weight:600;color:var(--t2);text-align:center;line-height:1.3}
+
+/* ═══════════════ INSIGHTS ═══════════════ */
+.ins{border-radius:var(--rsm);padding:12px;display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;transition:all .25s cubic-bezier(.4,0,.2,1);cursor:default}
+.ins:hover{transform:translateX(3px)}
+.ins-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ins-txt{font-size:12px;color:var(--t2);line-height:1.55}
+
+/* ═══════════════ FOOD CHIPS ═══════════════ */
+.fc-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fc{padding:5px 13px;border-radius:20px;border:1px solid var(--b1);background:var(--glass);color:var(--t2);font-size:11.5px;font-weight:500;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);flex-shrink:0;backdrop-filter:blur(8px)}
+.fc.on,.fc:hover{background:linear-gradient(135deg,var(--p),var(--bl));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(124,111,255,.3);transform:translateY(-1px)}
+
+/* ═══════════════ FOOD GRID ═══════════════ */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.fcard{border-radius:var(--rsm);padding:13px;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.fcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .25s}
+.fcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.fcard:hover::before{opacity:1}
+.fcard:active{transform:scale(.97)}
+.fcard-emoji{font-size:22px;margin-bottom:7px}
+.fcard-name{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.fcard-cat{font-size:9.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.fcard-kh-val{font-size:22px;font-weight:900;line-height:1}
+.fcard-kh-unit{font-size:10px;color:var(--t2);margin-left:2px}
+.fcard-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:7px;overflow:hidden}
+.fcard-bar-fill{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ═══════════════ GRAMM RECHNER ═══════════════ */
+.gc-res{border-radius:var(--r);padding:20px;text-align:center;margin-bottom:12px;position:relative;overflow:hidden}
+.gc-res::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(124,111,255,.06),transparent,rgba(61,158,255,.04),transparent);animation:spin 8s linear infinite;pointer-events:none}
+.gc-res-val{font-size:50px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(135deg,var(--gr),#86efac);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;transition:all .4s cubic-bezier(.4,0,.2,1)}
+.dreisatz{border-radius:var(--rsm);padding:12px;margin-top:10px;font-size:11.5px;color:var(--t2);border-left:3px solid var(--ye);animation:fadeUp .3s ease}
+.dreisatz-text{font-size:12.5px;color:var(--t1);margin-top:4px;line-height:1.8}
+
+/* ═══════════════ BRAND CARDS ═══════════════ */
+.bc{border-radius:var(--rsm);padding:13px 15px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);margin-bottom:7px}
+.bc:hover{transform:translateX(3px);box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.bc:active{transform:scale(.98)}
+.bc-logo{font-size:22px;width:38px;text-align:center;flex-shrink:0}
+.bc-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.bc-desc{font-size:11px;color:var(--t3);margin-bottom:3px}
+.bc-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:7px}
+.bc-arr{color:var(--t3);font-size:15px;margin-left:auto;flex-shrink:0;transition:transform .2s}
+.bc:hover .bc-arr{transform:translate(2px,-2px);color:var(--p2)}
+.bcat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin:13px 0 7px;display:flex;align-items:center;gap:7px}
+.bcat::after{content:'';flex:1;height:1px;background:var(--b1)}
+
+/* ═══════════════ INJECT ═══════════════ */
+.inj-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
+.inj-card{border-radius:var(--r);padding:16px;text-align:center;transition:all .25s}
+.inj-t{font-size:14px;font-weight:800;margin-bottom:3px}
+.inj-s{font-size:10.5px;color:var(--t2);margin-bottom:13px}
+.inj-sides{display:flex;gap:7px}
+.inj-btn{flex:1;padding:10px;border-radius:var(--rsm);border:2px solid var(--b1);background:rgba(255,255,255,.04);color:var(--t2);font-weight:700;font-size:11.5px;transition:all .22s cubic-bezier(.4,0,.2,1);cursor:pointer;font-family:var(--f);backdrop-filter:blur(8px)}
+.inj-btn:hover{border-color:var(--p);color:var(--p);transform:scale(1.02)}
+.inj-btn:active{transform:scale(.97)}
+.inj-btn.sel-blue{background:linear-gradient(135deg,var(--p),#5a52cc);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(124,111,255,.4)}
+.inj-btn.sel-green{background:linear-gradient(135deg,var(--gr),#1ab890);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(45,212,168,.4)}
+.inj-log-btn{width:100%;margin-top:10px;padding:11px;border-radius:var(--rsm);font-weight:700;font-size:13px;border:none;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);font-family:var(--f);position:relative;overflow:hidden}
+.inj-log-btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);opacity:0;transition:opacity .2s}
+.inj-log-btn:hover::after{opacity:1}
+.inj-log-btn:active{transform:scale(.97)}
+.inj-log-btn.blue{background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;box-shadow:0 4px 14px rgba(124,111,255,.35)}
+.inj-log-btn.green{background:linear-gradient(135deg,var(--gr),#1ab890);color:#fff;box-shadow:0 4px 14px rgba(45,212,168,.35)}
+.inj-entry{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b1);transition:all .2s}
+.inj-entry:last-child{border-bottom:none}
+.inj-entry:hover{transform:translateX(2px)}
+
+/* ═══════════════ TIP CARDS ═══════════════ */
+.tip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tip-card{border-radius:var(--rsm);padding:16px;border-left:3px solid var(--p);transition:all .25s cubic-bezier(.4,0,.2,1)}
+.tip-card:hover{transform:translateX(3px);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.tip-card.ok{border-left-color:var(--gr)}.tip-card.warn{border-left-color:var(--ye)}.tip-card.danger{border-left-color:var(--ro)}
+.tip-ico{font-size:20px;margin-bottom:7px}
+.tip-t{font-size:13.5px;font-weight:700;margin-bottom:4px}
+.tip-txt{font-size:12px;color:var(--t2);line-height:1.6}
+
+/* ═══════════════ FORM ═══════════════ */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:5px}
+.finp{width:100%;padding:11px 14px;background:rgba(255,255,255,.04);border:1px solid var(--b1);border-radius:var(--rsm);color:var(--t1);font-size:14px;outline:none;transition:all .22s cubic-bezier(.4,0,.2,1);font-family:var(--f);resize:none;backdrop-filter:blur(8px)}
+.finp:focus{border-color:var(--p);background:rgba(124,111,255,.06);box-shadow:0 0 0 3px rgba(124,111,255,.12)}
+.finp::placeholder{color:var(--t3)}
+.finp option{background:var(--s2)}
+.stepper{display:flex;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--b1);border-radius:var(--rsm);overflow:hidden;backdrop-filter:blur(8px)}
+.step-b{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--t2);transition:all .18s;cursor:pointer}
+.step-b:hover{background:rgba(255,255,255,.07);color:var(--t1)}
+.step-b:active{transform:scale(.92)}
+.step-v{flex:1;text-align:center;font-size:17px;font-weight:800}
+.tpills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tp{padding:7px 14px;border-radius:20px;border:1px solid var(--b1);background:rgba(255,255,255,.04);color:var(--t2);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);backdrop-filter:blur(8px)}
+.tp.on{background:linear-gradient(135deg,var(--p),var(--bl));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(124,111,255,.3)}
+.tp:hover:not(.on){transform:translateY(-1px)}
+
+/* ═══════════════ BUTTONS ═══════════════ */
+.btn{width:100%;padding:13px;border-radius:var(--rsm);font-size:14px;font-weight:700;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;justify-content:center;gap:7px;border:none;font-family:var(--f);position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);opacity:0;transition:opacity .2s}
+.btn:hover::after{opacity:1}
+.btn:active{transform:scale(.98)}
+.btn-p{background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;box-shadow:0 4px 18px rgba(124,111,255,.35)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(124,111,255,.45)}
+.btn-s{background:rgba(255,255,255,.05);color:var(--t2);border:1px solid var(--b1);margin-top:8px;backdrop-filter:blur(8px)}
+.btn-s:hover{border-color:var(--b2);color:var(--t1)}
+.btn-gr{background:linear-gradient(135deg,var(--gr),#1ab890);color:#fff;box-shadow:0 4px 18px rgba(45,212,168,.3)}
+.btn-ye{background:linear-gradient(135deg,var(--ye),#f59e0b);color:#000;box-shadow:0 4px 18px rgba(255,201,71,.3)}
+.btn-ro{background:linear-gradient(135deg,var(--ro),#e11d48);color:#fff}
+
+/* ═══════════════ MODAL ═══════════════ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:400;display:none;align-items:flex-end;justify-content:center;pointer-events:none}
+@media(min-width:769px){.modal-bg{align-items:center}}
+.modal-bg.on{display:flex;animation:fadeIn .2s ease;pointer-events:all}
+.modal-box{background:linear-gradient(180deg,rgba(18,18,32,.98) 0%,rgba(13,13,22,.99) 100%);backdrop-filter:blur(40px) saturate(2);-webkit-backdrop-filter:blur(40px) saturate(2);border:1px solid rgba(255,255,255,.12);border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:6px 22px 38px;animation:slideUp .3s cubic-bezier(.4,0,.2,1);box-shadow:0 -8px 40px rgba(0,0,0,.5)}
+@media(min-width:769px){.modal-box{border-radius:24px;animation:scaleIn .25s cubic-bezier(.4,0,.2,1)}}
+.modal-handle{width:34px;height:4px;background:var(--b2);border-radius:2px;margin:8px auto 18px}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:17px;letter-spacing:-.4px}
+
+/* ═══════════════ WATER DOTS ═══════════════ */
+.wdots{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0 17px}
+.wd{width:36px;height:36px;border-radius:50%;border:2px solid var(--b2);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all .2s cubic-bezier(.4,0,.2,1)}
+.wd.on{background:rgba(61,158,255,.18);border-color:var(--bl);box-shadow:0 2px 8px rgba(61,158,255,.3);transform:scale(1.08)}
+.wd:hover:not(.on){transform:scale(1.05)}
+.wd:active{transform:scale(.92)}
+
+/* ═══════════════ PLAN CARDS ═══════════════ */
+.plan-card{border-radius:var(--r);padding:22px;margin-bottom:12px;position:relative;overflow:hidden;transition:all .28s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.plan-card:hover{transform:translateY(-3px)}
+.plan-card::before{content:'';position:absolute;top:-60px;right:-60px;width:160px;height:160px;border-radius:50%;opacity:.08;pointer-events:none;transition:opacity .3s}
+.plan-card:hover::before{opacity:.14}
+.plan-pop{position:absolute;top:16px;right:16px;font-size:9.5px;font-weight:700;padding:4px 10px;border-radius:20px;animation:pulseGlow 3s infinite}
+.plan-name{font-size:20px;font-weight:900;margin-bottom:3px;letter-spacing:-.4px}
+.plan-price{font-size:30px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+.plan-pu{font-size:12px;font-weight:400;color:var(--t2)}
+.plan-desc{font-size:12px;color:var(--t2);margin:8px 0 16px;line-height:1.5}
+.pf{display:flex;gap:8px;align-items:flex-start;margin-bottom:9px;font-size:12.5px;color:var(--t2);transition:all .2s}
+.pf:hover{color:var(--t1)}
+.pf-y{color:var(--gr)}.pf-n{color:var(--t4)}
+
+/* ═══════════════ SETTINGS ROW ═══════════════ */
+.sr{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--b1);cursor:pointer;transition:all .2s cubic-bezier(.4,0,.2,1)}
+.sr:last-child{border-bottom:none}
+.sr:hover{transform:translateX(3px)}
+.sr-l{display:flex;align-items:center;gap:11px}
+.sr-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sr-lbl{font-size:13.5px;font-weight:500;color:var(--t2);transition:color .2s}
+.sr:hover .sr-lbl{color:var(--t1)}
+.sr-sub{font-size:10.5px;color:var(--t3);margin-top:1px}
+
+/* ═══════════════ TOGGLE ═══════════════ */
+.tog{position:relative;width:40px;height:22px;display:inline-block}
+.tog input{display:none}
+.tog-t{position:absolute;inset:0;background:var(--s3);border-radius:11px;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);border:1px solid var(--b1)}
+.tog input:checked+.tog-t{background:linear-gradient(135deg,var(--p),var(--bl));border-color:transparent;box-shadow:0 2px 10px rgba(124,111,255,.4)}
+.tog-th{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.4,0,.2,1);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tog input:checked~.tog-th{transform:translateX(18px)}
+
+/* ═══════════════ LOCK OVERLAY ═══════════════ */
+.lock-overlay{position:absolute;inset:0;background:rgba(7,7,14,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:10;animation:fadeIn .3s ease}
+.lock-btn{background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;border-radius:10px;padding:8px 18px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .22s;border:none;font-family:var(--f);box-shadow:0 4px 14px rgba(124,111,255,.35)}
+.lock-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,111,255,.45)}
+
+/* ═══════════════ HEATMAP ═══════════════ */
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.hm{aspect-ratio:1;border-radius:4px;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1)}
+.hm:hover{transform:scale(1.4)}
+.hm0{background:var(--s3)}.hm1{background:rgba(124,111,255,.2)}.hm2{background:rgba(124,111,255,.42)}.hm3{background:rgba(124,111,255,.66)}.hm4{background:var(--p)}
+
+/* ═══════════════ LEVEL BAR ═══════════════ */
+.lev-bar{height:7px;background:var(--s3);border-radius:4px;overflow:hidden}
+.lev-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--bl));border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+
+/* ═══════════════ PROG STATS ═══════════════ */
+.prog-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ps{border-radius:var(--rsm);padding:14px;text-align:center;transition:all .25s}
+.ps:hover{transform:translateY(-2px)}
+.ps-val{font-size:24px;font-weight:900;letter-spacing:-.5px}
+.ps-lbl{font-size:9.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ═══════════════ ONBOARDING ═══════════════ */
+.ob-box{width:100%;max-width:500px;padding:24px}
+.ob-prog{display:flex;gap:5px;margin-bottom:28px}
+.ob-dot{flex:1;height:3px;border-radius:2px;background:var(--s3);transition:all .4s cubic-bezier(.4,0,.2,1)}
+.ob-dot.on{background:linear-gradient(90deg,var(--p),var(--bl))}
+.ob-q{font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+.ob-sub{font-size:14px;color:var(--t2);margin-bottom:22px;line-height:1.55}
+.ob-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.ob-opt{border-radius:var(--rsm);padding:14px;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);text-align:left}
+.ob-opt:hover{transform:translateY(-2px)}
+.ob-opt.on{background:linear-gradient(135deg,rgba(124,111,255,.2),rgba(61,158,255,.12));border-color:var(--p)!important;box-shadow:0 4px 16px rgba(124,111,255,.2)}
+.ob-ico{font-size:20px;margin-bottom:6px}
+.ob-t{font-size:13px;font-weight:700;margin-bottom:2px}
+.ob-s{font-size:11px;color:var(--t3)}
+
+/* ═══════════════ AUTH ═══════════════ */
+.auth-box{width:100%;max-width:390px;border-radius:24px;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);animation:scaleIn .35s cubic-bezier(.4,0,.2,1)}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-logo-ico{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--p),var(--bl));display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px;box-shadow:0 8px 24px var(--pg);animation:float 4s ease-in-out infinite}
+.auth-tabs{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--b1);border-radius:var(--rsm);padding:3px;gap:3px;margin-bottom:20px}
+.at{flex:1;padding:9px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--t2);transition:all .22s cubic-bezier(.4,0,.2,1);cursor:pointer;border:none;background:none;font-family:var(--f)}
+.at.on{background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;box-shadow:0 3px 12px rgba(124,111,255,.35)}
+.auth-form{display:none}
+.auth-form.on{display:block;animation:fadeUp .25s ease}
+.auth-err{color:var(--ro);font-size:11.5px;margin-top:6px;min-height:16px;text-align:center}
+.auth-ok{color:var(--gr);font-size:11.5px;margin-top:6px;text-align:center}
+
+/* ═══════════════ PAYMENT PAGE ═══════════════ */
+.pay-box{width:100%;max-width:420px;animation:scaleIn .35s cubic-bezier(.4,0,.2,1)}
+.pay-card{border-radius:20px;padding:22px;margin-bottom:13px;transition:all .28s cubic-bezier(.4,0,.2,1)}
+.pay-method{border-radius:var(--rsm);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);margin-bottom:8px;border:2px solid transparent}
+.pay-method:hover{transform:translateX(3px)}
+.pay-method.on{border-color:var(--p);background:rgba(124,111,255,.08)}
+.pay-method-ico{font-size:22px;width:38px;text-align:center;flex-shrink:0}
+.pay-method-name{font-size:14px;font-weight:700}
+.pay-method-sub{font-size:11px;color:var(--t3)}
+.pay-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--b2);margin-left:auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .22s}
+.pay-method.on .pay-check{background:linear-gradient(135deg,var(--p),var(--bl));border-color:transparent;box-shadow:0 2px 8px rgba(124,111,255,.4)}
+.billing-toggle{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--b1);border-radius:20px;padding:3px;gap:2px;margin-bottom:18px}
+.bt{flex:1;padding:7px 14px;border-radius:17px;font-size:12px;font-weight:700;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);text-align:center;color:var(--t2);font-family:var(--f);border:none;background:none}
+.bt.on{background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;box-shadow:0 3px 10px rgba(124,111,255,.3)}
+
+/* ═══════════════ DEV LOGIN ═══════════════ */
+#screen-devlogin{display:none}
+#screen-devlogin.active{display:flex;align-items:center;justify-content:center;height:100vh;background:radial-gradient(ellipse at 30% 30%,rgba(124,111,255,.15) 0,transparent 55%),radial-gradient(ellipse at 80%,rgba(239,68,68,.08) 0,transparent 50%),var(--bg);animation:fadeIn .3s ease;padding:24px}
+.dev-login-box{width:100%;max-width:380px;animation:scaleIn .35s cubic-bezier(.4,0,.2,1)}
+.dev-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;color:#ff6b6b;margin-bottom:16px}
+.dev-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:#ff6b6b;animation:pulseGlow 2s infinite}
+
+/* ═══════════════ DEV DASHBOARD ENHANCED ═══════════════ */
+#screen-dev{display:none}
+#screen-dev.active{display:block;height:100vh;overflow-y:auto;background:var(--bg);animation:fadeIn .3s ease}
+.dev-sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:rgba(10,10,18,.97);border-right:1px solid rgba(239,68,68,.15);display:flex;flex-direction:column;z-index:100;backdrop-filter:blur(20px)}
+.dev-sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(239,68,68,.12);display:flex;align-items:center;gap:9px}
+.dev-logo-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ef4444,#b91c1c);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 14px rgba(239,68,68,.4);animation:float 4s ease-in-out infinite}
+.dev-nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;color:rgba(255,255,255,.4);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;margin:1px 8px}
+.dev-nav-item:hover{color:#fff;background:rgba(239,68,68,.08)}
+.dev-nav-item.on{color:#ff6b6b;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2)}
+.dev-main{margin-left:220px;min-height:100vh;padding:0 24px 40px}
+@media(max-width:768px){.dev-sidebar{transform:translateX(-100%)}.dev-main{margin-left:0}}
+.dev-topbar{background:rgba(7,7,14,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(239,68,68,.1);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;margin:0 -24px 24px}
+.dev-section{display:none;animation:fadeUp .3s ease}
+.dev-section.on{display:block}
+.dev-card{border-radius:var(--r);padding:18px;margin-bottom:12px;transition:all .25s}
+.dev-card:hover{transform:translateY(-1px)}
+.dev-stat-val{font-size:32px;font-weight:900;letter-spacing:-1px;line-height:1}
+.dev-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.dev-table th{text-align:left;padding:9px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);border-bottom:1px solid var(--b1);white-space:nowrap}
+.dev-table td{padding:10px 14px;border-bottom:1px solid var(--b1);color:var(--t2);transition:all .15s}
+.dev-table tr:hover td{background:rgba(255,255,255,.02);color:var(--t1)}
+.dev-online{width:7px;height:7px;border-radius:50%;background:var(--gr);display:inline-block;animation:pulseGlow 2s infinite}
+.dev-action-btn{padding:6px 13px;border-radius:var(--rxs);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .2s;border:none;font-family:var(--f)}
+.dev-btn-red{background:rgba(239,68,68,.15);color:#ff6b6b;border:1px solid rgba(239,68,68,.25)}
+.dev-btn-red:hover{background:rgba(239,68,68,.25)}
+.dev-btn-blue{background:rgba(61,158,255,.12);color:var(--bl);border:1px solid rgba(61,158,255,.2)}
+.dev-btn-blue:hover{background:rgba(61,158,255,.22)}
+.dev-btn-green{background:rgba(45,212,168,.12);color:var(--gr);border:1px solid rgba(45,212,168,.2)}
+.dev-btn-green:hover{background:rgba(45,212,168,.22)}
+.dev-btn-yellow{background:rgba(255,201,71,.12);color:var(--ye);border:1px solid rgba(255,201,71,.2)}
+.dev-btn-yellow:hover{background:rgba(255,201,71,.22)}
+.dev-input{padding:8px 12px;background:rgba(255,255,255,.05);border:1px solid var(--b1);border-radius:var(--rxs);color:var(--t1);font-size:13px;font-family:var(--f);outline:none;transition:border-color .2s}
+.dev-input:focus{border-color:rgba(239,68,68,.4)}
+.activity-bar{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-top:5px}
+.activity-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#ef4444,var(--or));transition:width .6s ease}
+.dev-chart{display:flex;align-items:flex-end;gap:4px;height:80px;padding-top:10px}
+.dev-bar{flex:1;border-radius:4px 4px 0 0;min-height:3px;transition:height .5s ease;cursor:pointer;position:relative}
+.dev-bar:hover::after{content:attr(data-v);position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--t1);white-space:nowrap}
+.notification-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:2px solid var(--bg)}
+.dev-toggle{position:relative;width:38px;height:20px;display:inline-block}
+.dev-toggle input{display:none}
+.dev-toggle-track{position:absolute;inset:0;background:var(--s3);border-radius:10px;cursor:pointer;transition:all .2s;border:1px solid var(--b1)}
+.dev-toggle input:checked+.dev-toggle-track{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:transparent}
+.dev-toggle-thumb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .2s;pointer-events:none}
+.dev-toggle input:checked~.dev-toggle-thumb{transform:translateX(18px)}
+
+/* ═══════════════ LANDING ═══════════════ */
+.land-nav{position:sticky;top:0;z-index:100;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;background:rgba(7,7,14,.8);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border-bottom:1px solid var(--b1)}
+.hero{padding:90px 28px 60px;text-align:center;position:relative;overflow:hidden;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-blob{position:absolute;width:450px;height:450px;filter:blur(90px);pointer-events:none;animation:blob 15s ease-in-out infinite;opacity:.45}
+.hero-pill{background:rgba(124,111,255,.12);border:1px solid rgba(124,111,255,.25);border-radius:40px;padding:6px 16px;font-size:12px;font-weight:700;color:var(--p2);display:inline-flex;align-items:center;gap:7px;margin-bottom:22px;animation:fadeUp .5s ease;backdrop-filter:blur(10px)}
+.hero-h1{font-size:clamp(36px,6vw,72px);font-weight:900;line-height:1.05;letter-spacing:-2.5px;max-width:800px;margin:0 auto 18px}
+.hero-h1 em{background:linear-gradient(135deg,var(--p2),var(--bl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:italic}
+.hero-sub{font-size:clamp(14px,1.5vw,17px);color:var(--t2);max-width:480px;margin:0 auto 34px;line-height:1.7}
+.hero-btns{display:flex;gap:11px;flex-wrap:wrap;justify-content:center}
+.cta{background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;padding:13px 26px;border-radius:var(--rsm);font-size:15px;font-weight:700;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);box-shadow:0 6px 24px rgba(124,111,255,.4);border:none;font-family:var(--f)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(124,111,255,.5)}
+.cta:active{transform:scale(.97)}
+.ghost{background:rgba(255,255,255,.06);color:var(--t2);padding:12px 22px;border-radius:var(--rsm);font-size:15px;font-weight:600;cursor:pointer;transition:all .22s;border:1px solid var(--b1);font-family:var(--f);backdrop-filter:blur(10px)}
+.ghost:hover{border-color:var(--b2);color:var(--t1);background:rgba(255,255,255,.09)}
+.hero-preview{margin-top:52px;max-width:660px;width:100%}
+.pw-win{border-radius:20px;padding:18px;box-shadow:0 32px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.pw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pw-card{border-radius:10px;padding:11px}
+.pw-chart{border-radius:10px;padding:12px;height:64px;display:flex;align-items:flex-end;gap:4px}
+.pw-bar{border-radius:3px 3px 0 0;flex:1}
+.land-section{padding:64px 28px;max-width:900px;margin:0 auto}
+.land-h2{font-size:clamp(24px,4vw,44px);font-weight:900;letter-spacing:-1.5px;margin-bottom:8px}
+.land-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--p2);margin-bottom:10px}
+.land-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px}
+@media(max-width:650px){.land-grid{grid-template-columns:1fr 1fr}}
+.land-feat{border-radius:var(--r);padding:20px;transition:all .28s cubic-bezier(.4,0,.2,1)}
+.land-feat:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.pricing-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:720px;margin:32px auto 0}
+@media(max-width:600px){.pricing-row,.testi-row{grid-template-columns:1fr}}
+.testi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
+.tc{border-radius:var(--r);padding:18px;transition:all .25s}
+.tc:hover{transform:translateY(-2px)}
+.land-footer{padding:26px 28px;border-top:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.land-stats{padding:52px 28px;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)}
+.stats-row{max-width:660px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}
+.stat-n{font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(135deg,var(--p2),var(--bl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:12px;color:var(--t2);margin-top:3px}
+@media(max-width:600px){.stats-row,.land-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- ═══════════════════ LANDING ═══════════════════ -->
+<div id="screen-landing">
+  <nav class="land-nav">
+    <div style="display:flex;align-items:center;gap:10px"><div class="lm">🩺</div><div class="lt">Companion<span>.</span></div></div>
+    <div style="display:flex;gap:9px;align-items:center">
+      <button class="ghost" style="font-size:13px;padding:7px 15px" onclick="show('auth')">Anmelden</button>
+      <button class="cta" style="font-size:13px;padding:9px 18px" onclick="show('auth')">Starten →</button>
+    </div>
+  </nav>
+  <section class="hero">
+    <div class="hero-blob" style="background:rgba(124,111,255,.12);top:-80px;left:-100px"></div>
+    <div class="hero-blob" style="background:rgba(61,158,255,.08);bottom:-40px;right:-60px;animation-delay:-6s"></div>
+    <div class="hero-blob" style="background:rgba(45,212,168,.06);top:40%;left:60%;animation-delay:-3s"></div>
+    <div class="hero-pill">✨ Beta · Kostenlos starten</div>
+    <h1 class="hero-h1" style="animation:fadeUp .5s .07s ease both">Dein Lifestyle.<br><em>Deine Regeln.</em></h1>
+    <p class="hero-sub" style="animation:fadeUp .5s .14s ease both">Der moderne Diabetes-Lifestyle-Begleiter für Ernährung, Gewohnheiten und Motivation.</p>
+    <div class="hero-btns" style="animation:fadeUp .5s .21s ease both">
+      <button class="cta" onclick="show('auth')">Kostenlos starten →</button>
+      <button class="ghost" style="padding:12px 22px" onclick="show('auth')">Demo ▶</button>
+    </div>
+    <div class="hero-preview" style="animation:fadeUp .5s .32s ease both">
+      <div class="pw-win glass-strong">
+        <div class="pw-grid">
+          <div class="pw-card glass-card"><div style="font-size:15px;margin-bottom:5px">🍽️</div><div style="font-size:18px;font-weight:900;color:var(--bl)">186g</div><div style="font-size:8.5px;color:var(--t3);text-transform:uppercase">KH</div></div>
+          <div class="pw-card glass-card"><div style="font-size:15px;margin-bottom:5px">💧</div><div style="font-size:18px;font-weight:900;color:var(--gr)">6 Gl</div><div style="font-size:8.5px;color:var(--t3);text-transform:uppercase">Wasser</div></div>
+          <div class="pw-card glass-card"><div style="font-size:15px;margin-bottom:5px">🏃</div><div style="font-size:18px;font-weight:900;color:var(--or)">7.2k</div><div style="font-size:8.5px;color:var(--t3);text-transform:uppercase">Schritte</div></div>
+          <div class="pw-card glass-card"><div style="font-size:15px;margin-bottom:5px">🔥</div><div style="font-size:18px;font-weight:900;color:var(--p2)">12 d</div><div style="font-size:8.5px;color:var(--t3);text-transform:uppercase">Streak</div></div>
+        </div>
+        <div class="pw-chart glass-card">
+          <div class="pw-bar" style="height:45%;background:var(--s3)"></div>
+          <div class="pw-bar" style="height:68%;background:var(--s3)"></div>
+          <div class="pw-bar" style="height:32%;background:rgba(124,111,255,.35)"></div>
+          <div class="pw-bar" style="height:84%;background:rgba(124,111,255,.5)"></div>
+          <div class="pw-bar" style="height:56%;background:rgba(124,111,255,.5)"></div>
+          <div class="pw-bar" style="height:92%;background:rgba(124,111,255,.7)"></div>
+          <div class="pw-bar" style="height:76%;background:var(--p)"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="land-stats">
+    <div class="stats-row">
+      <div><div class="stat-n" id="cnt1">0</div><div class="stat-l">aktive Nutzer</div></div>
+      <div><div class="stat-n" id="cnt2">0</div><div class="stat-l">Features</div></div>
+      <div><div class="stat-n" id="cnt3">0%</div><div class="stat-l">tracken täglich</div></div>
+    </div>
+  </div>
+  <div class="land-section">
+    <div style="text-align:center"><div class="land-lbl">Features</div><div class="land-h2">Alles was du brauchst.</div></div>
+    <div class="land-grid">
+      <div class="land-feat glass-card"><div style="font-size:26px;margin-bottom:11px">🍽️</div><div style="font-size:14px;font-weight:700;margin-bottom:5px">Mahlzeiten-Tracker</div><div style="font-size:12px;color:var(--t2);line-height:1.6">Schnell und intuitiv mit KH-Schätzung und Dreisatz-Rechner.</div></div>
+      <div class="land-feat glass-card"><div style="font-size:26px;margin-bottom:11px">⚖️</div><div style="font-size:14px;font-weight:700;margin-bottom:5px">Gramm-Rechner</div><div style="font-size:12px;color:var(--t2);line-height:1.6">Dreisatz automatisch – KH für jede Portion in Sekunden.</div></div>
+      <div class="land-feat glass-card"><div style="font-size:26px;margin-bottom:11px">🌐</div><div style="font-size:14px;font-weight:700;margin-bottom:5px">Nährwert-Links</div><div style="font-size:12px;color:var(--t2);line-height:1.6">McDonald's, Rewe, fddb & mehr direkt verlinkt.</div></div>
+      <div class="land-feat glass-card"><div style="font-size:26px;margin-bottom:11px">💉</div><div style="font-size:14px;font-weight:700;margin-bottom:5px">Spritzen-Tracker</div><div style="font-size:12px;color:var(--t2);line-height:1.6">Bolus & Basal mit Links/Rechts dokumentieren.</div></div>
+      <div class="land-feat glass-card"><div style="font-size:26px;margin-bottom:11px">📊</div><div style="font-size:14px;font-weight:700;margin-bottom:5px">Analytics</div><div style="font-size:12px;color:var(--t2);line-height:1.6">Charts, Heatmaps und Trendanalysen für Plus/Pro.</div></div>
+      <div class="land-feat glass-card"><div style="font-size:26px;margin-bottom:11px">🔥</div><div style="font-size:14px;font-weight:700;margin-bottom:5px">Streak & XP</div><div style="font-size:12px;color:var(--t2);line-height:1.6">Level-System, Badges und tägliche Motivation.</div></div>
+    </div>
+  </div>
+  <div style="background:rgba(124,111,255,.04);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)">
+    <div class="land-section" style="text-align:center">
+      <div class="land-lbl">Preise</div><div class="land-h2">Starte kostenlos.</div>
+      <div class="pricing-row">
+        <div class="glass-card" style="border-radius:var(--r);padding:20px">
+          <div style="font-size:16px;font-weight:900;margin-bottom:3px">🆓 Free</div>
+          <div style="font-size:26px;font-weight:900;letter-spacing:-1px">0€<span style="font-size:11px;font-weight:400;color:var(--t2)">/Mo</span></div>
+          <div style="font-size:11.5px;color:var(--t2);margin:10px 0"><div style="margin-bottom:5px">✓ Basic Dashboard</div><div style="margin-bottom:5px">✓ 7 Tage Verlauf</div><div>✓ Alle Tools</div></div>
+        </div>
+        <div class="glass-card" style="border-radius:var(--r);padding:20px;border-color:rgba(255,201,71,.2);background:linear-gradient(135deg,rgba(255,201,71,.06),rgba(255,144,82,.04));position:relative">
+          <div style="position:absolute;top:12px;right:12px;background:linear-gradient(135deg,var(--ye),#f59e0b);color:#000;font-size:9px;font-weight:700;padding:3px 9px;border-radius:10px">BELIEBT</div>
+          <div style="font-size:16px;font-weight:900;margin-bottom:3px;color:var(--ye)">⭐ Plus</div>
+          <div style="font-size:26px;font-weight:900;letter-spacing:-1px;color:var(--ye)">4,99€<span style="font-size:11px;font-weight:400;color:var(--t2)">/Mo</span></div>
+          <div style="font-size:11.5px;color:var(--t2);margin:10px 0"><div style="margin-bottom:5px">✓ Unbegrenzte Historie</div><div style="margin-bottom:5px">✓ Erweiterte Charts</div><div>✓ CSV Export</div></div>
+        </div>
+        <div class="glass-card" style="border-radius:var(--r);padding:20px;border-color:rgba(124,111,255,.2);background:linear-gradient(135deg,rgba(124,111,255,.08),rgba(61,158,255,.04))">
+          <div style="font-size:16px;font-weight:900;margin-bottom:3px;color:var(--p2)">🚀 Pro</div>
+          <div style="font-size:26px;font-weight:900;letter-spacing:-1px;color:var(--p2)">9,99€<span style="font-size:11px;font-weight:400;color:var(--t2)">/Mo</span></div>
+          <div style="font-size:11.5px;color:var(--t2);margin:10px 0"><div style="margin-bottom:5px">✓ AI Insights</div><div style="margin-bottom:5px">✓ PDF Export</div><div>✓ Cloud Sync</div></div>
+        </div>
+      </div>
+      <button class="cta" style="margin-top:24px;font-size:15px;padding:13px 28px" onclick="show('auth')">Jetzt kostenlos starten →</button>
+    </div>
+  </div>
+  <div class="land-section">
+    <div style="text-align:center"><div class="land-lbl">Erfahrungen</div><div class="land-h2">Was andere sagen.</div></div>
+    <div class="testi-row">
+      <div class="tc glass-card"><p style="font-size:12.5px;color:var(--t2);line-height:1.7;margin-bottom:13px">"Companion hat meinen Alltag komplett verändert. Endlich eine App wie Apple Health!"</p><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:50%;background:var(--pg);display:flex;align-items:center;justify-content:center;font-size:15px">😊</div><div><div style="font-size:12.5px;font-weight:700">Sarah M.</div><div style="font-size:10.5px;color:var(--t3)">Typ-1 seit 2015</div></div></div></div>
+      <div class="tc glass-card"><p style="font-size:12.5px;color:var(--t2);line-height:1.7;margin-bottom:13px">"Das XP-System ist unglaublich motivierend. Ich tracke jetzt täglich!"</p><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:50%;background:var(--pg);display:flex;align-items:center;justify-content:center;font-size:15px">💪</div><div><div style="font-size:12.5px;font-weight:700">Marco L.</div><div style="font-size:10.5px;color:var(--t3)">Fitness & Diabetes</div></div></div></div>
+      <div class="tc glass-card"><p style="font-size:12.5px;color:var(--t2);line-height:1.7;margin-bottom:13px">"Endlich ein Design das nicht wie medizinische Software aussieht!"</p><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:50%;background:var(--pg);display:flex;align-items:center;justify-content:center;font-size:15px">✨</div><div><div style="font-size:12.5px;font-weight:700">Julia K.</div><div style="font-size:10.5px;color:var(--t3)">Community-Managerin</div></div></div></div>
+    </div>
+  </div>
+  <footer class="land-footer">
+    <div style="display:flex;align-items:center;gap:8px"><div class="lm" style="width:26px;height:26px;font-size:13px">🩺</div><div class="lt" style="font-size:14px">Companion<span>.</span></div></div>
+    <div style="font-size:10.5px;color:var(--t3)">© 2025 · Kein medizinisches Tool</div>
+    <button class="cta" style="font-size:13px;padding:9px 17px" onclick="show('auth')">App starten →</button>
+  </footer>
+</div>
+
+<!-- ═══════════════════ AUTH ═══════════════════ -->
+<div id="screen-auth" style="padding:24px">
+  <div class="auth-box glass-strong">
+    <div class="auth-logo">
+      <div class="auth-logo-ico">🩺</div>
+      <div style="font-size:20px;font-weight:900;letter-spacing:-.4px">Companion</div>
+      <div style="font-size:11.5px;color:var(--t3);margin-top:3px">Dein Diabetes Lifestyle Begleiter</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="at on" id="at-li" onclick="authTab('login')">Anmelden</button>
+      <button class="at" id="at-rg" onclick="authTab('register')">Registrieren</button>
+    </div>
+    <div class="auth-form on" id="af-login">
+      <div class="field"><label>Benutzername</label><input id="li-u" class="finp" placeholder="Dein Benutzername" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="field"><label>Passwort</label><input type="password" id="li-p" class="finp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-p" style="margin-top:4px" onclick="doLogin()">Anmelden →</button>
+      <div class="auth-err" id="li-err"></div>
+    </div>
+    <div class="auth-form" id="af-reg">
+      <div class="field"><label>Dein Name</label><input id="rg-n" class="finp" placeholder="z.B. Antonio"></div>
+      <div class="field"><label>Benutzername</label><input id="rg-u" class="finp" placeholder="z.B. antonio_dm"></div>
+      <div class="field"><label>Passwort</label><input type="password" id="rg-p" class="finp" placeholder="Mind. 4 Zeichen" onkeydown="if(event.key==='Enter')doRegister()"></div>
+      <button class="btn btn-p" style="margin-top:4px" onclick="doRegister()">Konto erstellen →</button>
+      <div class="auth-err" id="rg-err"></div>
+      <div class="auth-ok" id="rg-ok" style="display:none">✓ Erstellt! Jetzt anmelden.</div>
+    </div>
+    <div style="margin-top:13px;text-align:center"><button class="ghost" style="font-size:12px;padding:6px 12px" onclick="show('landing')">← Zurück</button></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ ONBOARDING ═══════════════════ -->
+<div id="screen-onboard">
+  <div class="ob-box">
+    <div class="ob-prog" id="ob-prog"></div>
+    <div id="ob-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAYMENT ═══════════════════ -->
+<div id="screen-payment">
+  <div class="pay-box">
+    <div style="text-align:center;margin-bottom:22px">
+      <div style="font-size:28px;margin-bottom:8px">💳</div>
+      <div style="font-size:22px;font-weight:900;letter-spacing:-.5px">Abo abschließen</div>
+      <div style="font-size:13px;color:var(--t2);margin-top:5px" id="pay-subtitle">Plus · 4,99€ / Monat</div>
+    </div>
+    <!-- Plan selected -->
+    <div id="pay-plan-box" class="glass-card" style="border-radius:var(--r);padding:16px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:15px;font-weight:800" id="pay-plan-name">⭐ Plus</div>
+        <div class="billing-toggle" style="margin-bottom:0">
+          <button class="bt on" id="pbt-m" onclick="payBill('monthly')">Monatlich</button>
+          <button class="bt" id="pbt-y" onclick="payBill('yearly')">Jährlich<br><span style="font-size:9px;opacity:.7">–20%</span></button>
+        </div>
+      </div>
+      <div style="font-size:32px;font-weight:900;letter-spacing:-1.5px;color:var(--p2)" id="pay-price">4,99€<span style="font-size:13px;font-weight:400;color:var(--t2)"> / Monat</span></div>
+    </div>
+    <!-- Payment methods -->
+    <div class="glass-card" style="border-radius:var(--r);padding:16px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:12px">Zahlungsmethode</div>
+      <div class="pay-method glass-card on" id="pm-card" onclick="selPM('card')">
+        <div class="pay-method-ico">💳</div>
+        <div><div class="pay-method-name">Kreditkarte</div><div class="pay-method-sub">Visa, Mastercard, Amex</div></div>
+        <div class="pay-check">✓</div>
+      </div>
+      <div class="pay-method glass-card" id="pm-paypal" onclick="selPM('paypal')">
+        <div class="pay-method-ico">🅿️</div>
+        <div><div class="pay-method-name">PayPal</div><div class="pay-method-sub">Schnell & sicher</div></div>
+        <div class="pay-check"></div>
+      </div>
+      <div class="pay-method glass-card" id="pm-apple" onclick="selPM('apple')">
+        <div class="pay-method-ico">🍎</div>
+        <div><div class="pay-method-name">Apple Pay</div><div class="pay-method-sub">Face ID / Touch ID</div></div>
+        <div class="pay-check"></div>
+      </div>
+      <div class="pay-method glass-card" id="pm-google" onclick="selPM('google')">
+        <div class="pay-method-ico">🔵</div>
+        <div><div class="pay-method-name">Google Pay</div><div class="pay-method-sub">Schnell bezahlen</div></div>
+        <div class="pay-check"></div>
+      </div>
+      <div class="pay-method glass-card" id="pm-sepa" onclick="selPM('sepa')">
+        <div class="pay-method-ico">🏦</div>
+        <div><div class="pay-method-name">SEPA Lastschrift</div><div class="pay-method-sub">Bankkonto</div></div>
+        <div class="pay-check"></div>
+      </div>
+    </div>
+    <!-- Card input (shown for card) -->
+    <div id="card-inputs" class="glass-card" style="border-radius:var(--r);padding:16px;margin-bottom:14px;animation:fadeUp .3s ease">
+      <div class="field"><label>Karteninhaber</label><input class="finp" placeholder="Max Mustermann"></div>
+      <div class="field"><label>Kartennummer</label><input class="finp" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Ablaufdatum</label><input class="finp" placeholder="MM/JJ" maxlength="5"></div>
+        <div class="field"><label>CVV</label><input class="finp" placeholder="123" maxlength="4"></div>
+      </div>
+    </div>
+    <button class="btn btn-p" onclick="doPayment()" id="pay-btn">
+      <span id="pay-btn-txt">💳 Jetzt abonnieren</span>
+    </button>
+    <div style="text-align:center;margin-top:11px;font-size:11px;color:var(--t3)">🔒 256-bit SSL verschlüsselt · Jederzeit kündbar</div>
+    <button class="btn btn-s" onclick="backFromPayment()">← Zurück</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div id="screen-app">
+  <div class="sb-backdrop" id="sb-backdrop" onclick="closeSb()"></div>
+  <div class="sb" id="sb">
+    <div class="sb-logo"><div class="lm">🩺</div><div class="lt">Companion<span>.</span></div></div>
+    <div class="sb-nav">
+      <div class="sb-grp">Hauptmenü</div>
+      <button class="sbi on" data-p="dashboard" onclick="nav('dashboard')"><span class="sbi-ico">🏠</span><span>Dashboard</span></button>
+      <button class="sbi" data-p="analytics" onclick="nav('analytics')"><span class="sbi-ico">📊</span><span>Analytics</span></button>
+      <button class="sbi" data-p="meals" onclick="nav('meals')"><span class="sbi-ico">🍽️</span><span>Mahlzeiten</span></button>
+      <button class="sbi" data-p="goals" onclick="nav('goals')"><span class="sbi-ico">🎯</span><span>Ziele</span></button>
+      <button class="sbi" data-p="progress" onclick="nav('progress')"><span class="sbi-ico">📈</span><span>Fortschritt</span></button>
+      <button class="sbi" data-p="achievements" onclick="nav('achievements')"><span class="sbi-ico">🏆</span><span>Achievements</span></button>
+      <div class="sb-grp">Diabetes Tools</div>
+      <button class="sbi" data-p="food" onclick="nav('food')"><span class="sbi-ico">🔍</span><span>Lebensmittel</span></button>
+      <button class="sbi" data-p="gramcalc" onclick="nav('gramcalc')"><span class="sbi-ico">⚖️</span><span>Gramm-Rechner</span></button>
+      <button class="sbi" data-p="nutr" onclick="nav('nutr')"><span class="sbi-ico">🌐</span><span>Nährwert-Links</span></button>
+      <button class="sbi" data-p="inject" onclick="nav('inject')"><span class="sbi-ico">💉</span><span>Spritzen-Tracker</span></button>
+      <button class="sbi" data-p="tips" onclick="nav('tips')"><span class="sbi-ico">💡</span><span>Tipps & Regeln</span></button>
+      <div class="sb-grp">Konto</div>
+      <button class="sbi" data-p="subscription" onclick="nav('subscription')"><span class="sbi-ico">💎</span><span>Abo & Pläne</span></button>
+      <button class="sbi" data-p="settings" onclick="nav('settings')"><span class="sbi-ico">⚙️</span><span>Einstellungen</span></button>
+      <button class="sbi" data-p="profile" onclick="nav('profile')"><span class="sbi-ico">👤</span><span>Profil</span></button>
+    </div>
+    <div class="sb-bottom">
+      <div class="u-row" onclick="nav('profile')">
+        <div class="u-av" id="sb-av">A</div>
+        <div style="flex:1;min-width:0"><div class="u-name" id="sb-name">User</div><div class="u-plan-txt"><span class="pip pip-free" id="sb-pip">Free</span></div></div>
+        <button style="font-size:14px;color:var(--t3);padding:4px 6px;border-radius:7px;transition:all .2s" onmouseenter="this.style.background='var(--s3)';this.style.color='var(--ro)'" onmouseleave="this.style.background='none';this.style.color='var(--t3)'" onclick="event.stopPropagation();doLogout()">🚪</button>
+      </div>
+      <div style="text-align:center;font-size:10px;color:var(--t4);margin-top:7px;padding-top:6px;border-top:1px solid var(--b1)" id="sb-streak">🔥 1 Tag · 0 XP · Lv.1</div>
+      <div class="sb-lang">
+        <select onchange="changeLang(this.value)" id="lang-sel">
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="tr">🇹🇷 Türkçe</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="ar">🇸🇦 العربية</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tb">
+      <div style="display:flex;align-items:center;gap:9px">
+        <button class="tb-menu" onclick="openSb()">☰</button>
+        <div class="tb-title" id="tb-title">Dashboard</div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-plan glass" style="cursor:pointer" id="tb-plan" onclick="nav('subscription')">🆓 Free</div>
+        <button class="tb-add" onclick="openModal('addMeal')">+ Hinzufügen</button>
+      </div>
+    </div>
+    <div class="pw">
+
+      <!-- DASHBOARD -->
+      <div id="pg-dashboard" class="page on">
+        <div style="padding:13px 20px 0">
+          <div style="font-size:19px;font-weight:900;letter-spacing:-.5px" id="dash-greet">Hallo! 👋</div>
+          <div style="font-size:10.5px;color:var(--t3);margin-top:2px" id="dash-meta">🔥 1 Tag · 0 XP · Lv.1</div>
+        </div>
+        <div class="mc-grid" id="mc-grid">
+          <div class="mc glass-card" onclick="openModal('addMeal')">
+            <div class="mc-shine"></div><div class="mc-glow" style="background:var(--bl)"></div>
+            <div class="mc-h"><div class="mc-ico" style="background:var(--bls)">🍽️</div><div class="mc-bdg" style="background:var(--bls);color:var(--bl)" id="mc-kh-b">0%</div></div>
+            <div class="mc-val"><span id="mc-kh">0</span><span class="mc-unit">g</span></div>
+            <div class="mc-lbl">Kohlenhydrate</div>
+            <div class="mc-bar"><div class="mc-bf" style="background:linear-gradient(90deg,var(--bl),#7dd3fc)" id="mc-kh-bar"></div></div>
+            <div class="mc-sub">Ziel: <span id="mc-kh-g">250</span>g</div>
+          </div>
+          <div class="mc glass-card" onclick="openModal('water')">
+            <div class="mc-shine"></div><div class="mc-glow" style="background:var(--gr)"></div>
+            <div class="mc-h"><div class="mc-ico" style="background:var(--grs)">💧</div><div class="mc-bdg" style="background:var(--grs);color:var(--gr)" id="mc-w-b">0/8</div></div>
+            <div class="mc-val"><span id="mc-w">0</span><span class="mc-unit">Gl</span></div>
+            <div class="mc-lbl">Wasser</div>
+            <div class="mc-bar"><div class="mc-bf" style="background:linear-gradient(90deg,var(--gr),#86efac)" id="mc-w-bar"></div></div>
+            <div class="mc-sub">Ziel: <span id="mc-w-g">8</span> Gläser</div>
+          </div>
+          <div class="mc glass-card" onclick="openModal('steps')">
+            <div class="mc-shine"></div><div class="mc-glow" style="background:var(--or)"></div>
+            <div class="mc-h"><div class="mc-ico" style="background:var(--ors)">🏃</div><div class="mc-bdg" style="background:var(--ors);color:var(--or)" id="mc-s-b">—</div></div>
+            <div class="mc-val"><span id="mc-s">0</span></div>
+            <div class="mc-lbl">Schritte</div>
+            <div class="mc-bar"><div class="mc-bf" style="background:linear-gradient(90deg,var(--or),#fcd34d)" id="mc-s-bar"></div></div>
+            <div class="mc-sub">Ziel: <span id="mc-s-g">8000</span></div>
+          </div>
+          <div class="mc glass-card" onclick="openModal('addMeal')">
+            <div class="mc-shine"></div><div class="mc-glow" style="background:var(--ro)"></div>
+            <div class="mc-h"><div class="mc-ico" style="background:var(--ros)">🥗</div><div class="mc-bdg" style="background:var(--ros);color:var(--ro)" id="mc-m-b">0</div></div>
+            <div class="mc-val"><span id="mc-m">0</span></div>
+            <div class="mc-lbl">Mahlzeiten</div>
+            <div class="mc-bar"><div class="mc-bf" style="background:linear-gradient(90deg,var(--ro),#f9a8d4)" id="mc-m-bar"></div></div>
+            <div class="mc-sub">Ziel: 3–5 täglich</div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-h"><div class="sec-t">Schnellaktionen</div></div>
+          <div class="qa-grid">
+            <div class="qa glass-card" onclick="openModal('addMeal')"><div class="qa-ico">🍽️</div><div class="qa-lbl">Mahlzeit</div></div>
+            <div class="qa glass-card" onclick="openModal('addSnack')"><div class="qa-ico">🍎</div><div class="qa-lbl">Snack</div></div>
+            <div class="qa glass-card" onclick="openModal('water')"><div class="qa-ico">💧</div><div class="qa-lbl">Wasser</div></div>
+            <div class="qa glass-card" onclick="openModal('addInsulin')"><div class="qa-ico">💉</div><div class="qa-lbl">Insulin</div></div>
+            <div class="qa glass-card" onclick="openModal('addNote')"><div class="qa-ico">📝</div><div class="qa-lbl">Notiz</div></div>
+            <div class="qa glass-card" onclick="openModal('steps')"><div class="qa-ico">🏃</div><div class="qa-lbl">Aktivität</div></div>
+            <div class="qa glass-card" onclick="openModal('addMood')"><div class="qa-ico">😊</div><div class="qa-lbl">Stimmung</div></div>
+            <div class="qa glass-card" onclick="nav('inject')"><div class="qa-ico">💊</div><div class="qa-lbl">Spritzen</div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 10px">
+          <div class="glass-card" style="border-radius:var(--r);padding:14px">
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:11px">KH diese Woche</div>
+            <div class="chart" id="dash-chart" style="height:82px"></div>
+          </div>
+          <div class="glass-card" style="border-radius:var(--r);padding:14px">
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:10px">Insights</div>
+            <div id="dash-insights"></div>
+          </div>
+        </div>
+        <div class="sec" style="padding-top:0">
+          <div class="sec-h"><div class="sec-t">Streak 🔥</div><button class="sa" onclick="nav('achievements')">Achievements →</button></div>
+          <div class="glass-card" style="border-radius:var(--r);padding:13px">
+            <div style="text-align:center;margin-bottom:8px"><div style="font-size:26px">🔥</div><div style="font-size:26px;font-weight:900;color:var(--or)" id="streak-big">1</div><div style="font-size:9.5px;color:var(--t3)">Tage in Folge</div></div>
+            <div class="srow" id="srow"></div>
+          </div>
+        </div>
+        <div class="sec" style="padding-top:0">
+          <div class="sec-h"><div class="sec-t">Letzte Einträge</div><button class="sa" onclick="nav('meals')">Alle →</button></div>
+          <div class="glass-card" style="border-radius:var(--r);padding:0 16px" id="dash-feed"></div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div id="pg-analytics" class="page">
+        <div class="pp"><div class="ph">Analytics</div><div class="ps">Letzte 7 Tage</div></div>
+        <div style="display:flex;gap:8px;padding:12px 20px 13px;overflow-x:auto">
+          <div class="glass-card" style="border-radius:var(--rsm);padding:13px;min-width:95px;text-align:center;flex-shrink:0;transition:all .25s"><div style="font-size:18px;font-weight:900;color:var(--p2)" id="an-kh">—</div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px">Ø KH/Tag</div></div>
+          <div class="glass-card" style="border-radius:var(--rsm);padding:13px;min-width:95px;text-align:center;flex-shrink:0;transition:all .25s"><div style="font-size:18px;font-weight:900;color:var(--bl)" id="an-w">—</div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px">Ø Wasser</div></div>
+          <div class="glass-card" style="border-radius:var(--rsm);padding:13px;min-width:95px;text-align:center;flex-shrink:0;transition:all .25s"><div style="font-size:18px;font-weight:900;color:var(--gr)" id="an-m">—</div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px">Mahlzeiten</div></div>
+          <div class="glass-card" style="border-radius:var(--rsm);padding:13px;min-width:95px;text-align:center;flex-shrink:0;transition:all .25s"><div style="font-size:18px;font-weight:900;color:var(--or)" id="an-str">—</div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px">Streak</div></div>
+        </div>
+        <div class="sec" style="padding-top:0"><div class="sec-h"><div class="sec-t">KH – 7 Tage</div></div><div class="glass-card" style="border-radius:var(--r);padding:14px"><div class="chart" id="an-chart" style="height:120px"></div></div></div>
+        <div class="sec" style="padding-top:0"><div class="sec-h"><div class="sec-t">Aktivitäts-Heatmap</div></div><div class="glass-card" style="border-radius:var(--r);padding:14px;position:relative"><div class="heatmap" id="an-hm"></div><div id="an-lock" class="lock-overlay" style="display:none"><div style="font-size:26px">🔒</div><div style="font-size:12.5px;font-weight:700;color:var(--t2)">Plus / Pro Feature</div><button class="lock-btn" onclick="nav('subscription')">Upgraden →</button></div></div></div>
+        <div class="sec" style="padding-top:0"><div class="sec-h"><div class="sec-t">Monatsanalyse</div></div><div class="glass-card" style="border-radius:var(--r);padding:14px;position:relative;min-height:70px"><div style="font-size:12.5px;color:var(--t2)">Detaillierte Monats- und Jahresansichten mit Trendanalyse.</div><div id="an-lock2" class="lock-overlay" style="display:none"><div style="font-size:26px">🔒</div><div style="font-size:12.5px;font-weight:700;color:var(--t2)">Pro Feature</div><button class="lock-btn" onclick="nav('subscription')">Pro →</button></div></div></div>
+      </div>
+
+      <!-- MEALS -->
+      <div id="pg-meals" class="page">
+        <div class="pp" style="display:flex;align-items:center;justify-content:space-between"><div><div class="ph">Mahlzeiten</div><div class="ps" id="meals-c">0 Einträge</div></div><button class="tb-add" onclick="openModal('addMeal')">+ Mahlzeit</button></div>
+        <div class="px" style="margin-top:14px" id="meals-list"></div>
+      </div>
+
+      <!-- GOALS -->
+      <div id="pg-goals" class="page">
+        <div class="pp"><div class="ph">Ziele & Gewohnheiten</div><div class="ps" id="goals-sub">0/5 heute</div></div>
+        <div class="sec" style="padding-top:13px"><div class="sec-h"><div class="sec-t">Tagesziele</div></div><div class="glass-card" style="border-radius:var(--r);padding:0 16px" id="habits-list"></div></div>
+        <div class="sec" style="padding-top:0"><div class="sec-h"><div class="sec-t">Ziele anpassen</div></div>
+          <div class="glass-card" style="border-radius:var(--r);padding:16px">
+            <div class="field"><label>KH-Ziel (g/Tag)</label><input type="number" id="g-kh" class="finp" value="250"></div>
+            <div class="field"><label>Wasser-Ziel (Gläser)</label><input type="number" id="g-w" class="finp" value="8"></div>
+            <div class="field"><label>Schritte-Ziel</label><input type="number" id="g-s" class="finp" value="8000"></div>
+            <button class="btn btn-p" onclick="saveGoals()">💾 Speichern</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div id="pg-progress" class="page">
+        <div class="pp"><div class="ph">Fortschritt</div><div class="ps">Gesamtübersicht</div></div>
+        <div class="px" style="margin-top:13px;margin-bottom:13px"><div class="prog-stats" id="prog-stats"></div></div>
+        <div class="sec" style="padding-top:0"><div class="sec-h"><div class="sec-t">Level & XP</div></div>
+          <div class="glass-card" style="border-radius:var(--r);padding:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><div style="font-size:19px;font-weight:900" id="prog-lev">Level 1</div><div style="font-size:10.5px;color:var(--t3)" id="prog-xp">0 / 500 XP</div></div><div style="font-size:28px">🎮</div></div>
+            <div class="lev-bar"><div class="lev-fill" id="prog-bar" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--t3)"><span id="pl1">Lv.1</span><span id="pl2">Lv.2</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div id="pg-achievements" class="page">
+        <div class="pp"><div class="ph">Achievements</div><div class="ps" id="ach-sub">0/12 freigeschaltet</div></div>
+        <div class="px" style="margin-top:13px;margin-bottom:13px">
+          <div class="glass-card" style="border-radius:var(--r);padding:16px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="font-size:20px">⚡</div><div style="flex:1"><div style="font-weight:700" id="ach-lev">Level 1</div><div style="font-size:10.5px;color:var(--t3)" id="ach-xp">0 XP</div></div><div style="font-size:17px;font-weight:900;color:var(--ye)" id="ach-earn">0 🏅</div></div>
+            <div style="height:5px;background:var(--s3);border-radius:3px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--p),var(--bl));transition:width .8s cubic-bezier(.4,0,.2,1)" id="ach-bar"></div></div>
+          </div>
+        </div>
+        <div class="px"><div class="glass-card" style="border-radius:var(--r);padding:18px"><div class="bg-grid" id="badges"></div></div></div>
+      </div>
+
+      <!-- FOOD -->
+      <div id="pg-food" class="page">
+        <div class="pp"><div class="ph">🔍 Lebensmittel</div><div class="ps">KH pro 100g · Antippen → Rechner</div></div>
+        <div class="px" style="margin-top:13px">
+          <div style="position:relative;margin-bottom:12px"><span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--t3);pointer-events:none;font-size:14px">🔍</span><input id="food-q" oninput="renderFoods()" placeholder="Suchen z.B. Banane, Pizza..." class="finp" style="padding-left:40px"></div>
+          <div class="fc-wrap" id="fc-wrap">
+            <div class="fc on" onclick="setFC('alle',this)">Alle</div>
+            <div class="fc" onclick="setFC('getreide',this)">🍞 Getreide</div>
+            <div class="fc" onclick="setFC('obst',this)">🍎 Obst</div>
+            <div class="fc" onclick="setFC('gemuese',this)">🥕 Gemüse</div>
+            <div class="fc" onclick="setFC('suesses',this)">🍫 Süßes</div>
+            <div class="fc" onclick="setFC('getraenke',this)">🥤 Getränke</div>
+            <div class="fc" onclick="setFC('fertig',this)">🍕 Fertig</div>
+          </div>
+          <div class="fg" id="food-grid"></div>
+          <div id="food-nores" style="display:none;text-align:center;padding:38px 0;color:var(--t3)">🔍 Nichts gefunden</div>
+        </div>
+      </div>
+
+      <!-- GRAMM-RECHNER -->
+      <div id="pg-gramcalc" class="page">
+        <div class="pp"><div class="ph">⚖️ Gramm-Rechner</div><div class="ps">Dreisatz automatisch</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:13px 20px">
+          <div>
+            <div class="glass-card" style="border-radius:var(--r);padding:15px">
+              <div style="font-size:13px;font-weight:700;margin-bottom:12px">📋 Lebensmittel</div>
+              <div class="field"><label>Aus Liste</label><select id="gc-sel" onchange="gcFromSel()" class="finp"><option value="">-- wählen --</option></select></div>
+              <div style="text-align:center;font-size:10px;color:var(--t3);margin:5px 0">— oder manuell —</div>
+              <div class="field"><label>KH pro 100g</label><input type="number" id="gc-kh" placeholder="z.B. 49" oninput="gcCalc()" class="finp" min="0"></div>
+              <div class="field"><label>🔢 Gramm-Menge</label><input type="number" id="gc-g" placeholder="z.B. 230" oninput="gcCalc()" class="finp" min="0"></div>
+              <div id="gc-dreisatz" style="display:none" class="dreisatz glass"><div style="font-size:11px;color:var(--t2)">📐 Dreisatz:</div><div class="dreisatz-text" id="gc-dt"></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="gc-res glass-strong">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t2);margin-bottom:5px;position:relative;z-index:1">KH für deine Portion</div>
+              <div class="gc-res-val" id="gc-res">—</div>
+              <div style="font-size:13px;color:var(--t2);margin-top:3px;position:relative;z-index:1">Gramm KH</div>
+              <div style="font-size:10px;color:var(--t3);margin-top:5px;position:relative;z-index:1" id="gc-form"></div>
+            </div>
+            <button class="btn btn-p" onclick="gcAdd()" style="margin-top:0">➕ Zur Mahlzeit</button>
+            <div class="glass-card" style="border-radius:var(--r);padding:0 14px;margin-top:11px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--b1)"><div style="font-size:12.5px;font-weight:700">🍽️ Heute</div><div style="font-size:16px;font-weight:900;color:var(--ye)" id="gc-tot">0g</div></div>
+              <div id="gc-list"><div style="padding:13px 0;text-align:center;color:var(--t3);font-size:11.5px">Noch nichts.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÄHRWERT-LINKS -->
+      <div id="pg-nutr" class="page">
+        <div class="pp"><div class="ph">🌐 Nährwert-Links</div><div class="ps">Fastfood, Supermärkte & Apps</div></div>
+        <div class="px" style="margin-top:13px">
+          <div style="position:relative;margin-bottom:14px"><span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--t3);pointer-events:none">🔍</span><input id="nutr-q" oninput="renderBrands()" placeholder="z.B. McDonald's, Rewe, fddb..." class="finp" style="padding-left:40px"></div>
+          <div id="brand-out"></div>
+          <div id="brand-nores" style="display:none;text-align:center;padding:38px 0;color:var(--t3)">🔎 Nichts gefunden</div>
+        </div>
+      </div>
+
+      <!-- SPRITZEN -->
+      <div id="pg-inject" class="page">
+        <div class="pp"><div class="ph">💉 Spritzen-Tracker</div><div class="ps">Bolus & Basal dokumentieren</div></div>
+        <div class="px" style="margin-top:13px">
+          <div class="glass-card" style="border-radius:var(--rsm);padding:11px 14px;margin-bottom:12px;font-size:11.5px;color:var(--t2)">ℹ️ Bolus → Bauch | Basal → Oberschenkel. Täglich Seite wechseln!</div>
+          <div class="inj-grid">
+            <div class="inj-card glass-card"><div class="inj-t">💉 Bolus</div><div class="inj-s">Kurzwirkend · Bauch</div><div class="inj-sides"><button id="ij-bl" class="inj-btn" onclick="pickSide('bolus','links')">◀ Links</button><button id="ij-br" class="inj-btn" onclick="pickSide('bolus','rechts')">Rechts ▶</button></div><button class="inj-log-btn blue" onclick="logInj('bolus')">✓ Einloggen</button></div>
+            <div class="inj-card glass-card"><div class="inj-t">🌙 Basal</div><div class="inj-s">Langwirkend · Oberschenkel</div><div class="inj-sides"><button id="ij-ball" class="inj-btn" onclick="pickSide('basal','links')">◀ Links</button><button id="ij-bar" class="inj-btn" onclick="pickSide('basal','rechts')">Rechts ▶</button></div><button class="inj-log-btn green" onclick="logInj('basal')">✓ Einloggen</button></div>
+          </div>
+          <div class="glass-card" style="border-radius:var(--r);padding:0 16px"><div style="padding:12px 0;border-bottom:1px solid var(--b1);font-size:12.5px;font-weight:700">📋 Heutige Injektionen</div><div id="inj-log"></div></div>
+        </div>
+      </div>
+
+      <!-- TIPPS -->
+      <div id="pg-tips" class="page">
+        <div class="pp"><div class="ph">💡 Tipps & Regeln</div><div class="ps">Wichtige Hinweise für Typ-1-Diabetiker</div></div>
+        <div class="px" style="margin-top:13px"><div class="tip-grid" id="tips-grid"></div></div>
+      </div>
+
+      <!-- SUBSCRIPTION -->
+      <div id="pg-subscription" class="page">
+        <div class="pp" style="text-align:center">
+          <div class="ph">Dein Plan</div>
+          <div class="ps" style="margin-top:4px">Aktuell: <span style="color:var(--p2);font-weight:700" id="sub-cur">Free</span></div>
+        </div>
+        <div class="px" style="margin-top:14px" id="plans-list"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="pg-settings" class="page">
+        <div class="pp"><div class="ph">Einstellungen</div></div>
+        <div class="px" style="margin-top:13px"><div class="glass-card" style="border-radius:var(--r);padding:0 16px">
+          <div class="sr" onclick="nav('subscription')"><div class="sr-l"><div class="sr-ico" style="background:var(--pgs)">💎</div><div><div class="sr-lbl">Abo & Pläne</div></div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr" onclick="exportData()"><div class="sr-l"><div class="sr-ico" style="background:var(--yes)">📤</div><div><div class="sr-lbl">Daten exportieren</div><div class="sr-sub" id="exp-sub">Plus/Pro Feature</div></div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr"><div class="sr-l"><div class="sr-ico" style="background:var(--s3)">🌙</div><div class="sr-lbl">Dark Mode</div></div><label class="tog"><input type="checkbox" checked><div class="tog-t"></div><div class="tog-th"></div></label></div>
+          <div class="sr" onclick="openDevAccess()"><div class="sr-l"><div class="sr-ico" style="background:rgba(124,111,255,.15)">🛠️</div><div><div class="sr-lbl">Developer Dashboard</div><div class="sr-sub">Admin only</div></div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr" onclick="if(confirm('Alle Daten löschen?')){clearData()}"><div class="sr-l"><div class="sr-ico" style="background:var(--ros)">🗑️</div><div><div class="sr-lbl" style="color:var(--ro)">Daten löschen</div><div class="sr-sub">Unwiderruflich</div></div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr" onclick="doLogout()"><div class="sr-l"><div class="sr-ico" style="background:var(--ros)">🚪</div><div class="sr-lbl" style="color:var(--ro)">Abmelden</div></div><div style="color:var(--t3)">›</div></div>
+        </div></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="pg-profile" class="page">
+        <div style="text-align:center;padding:22px 20px 16px">
+          <div style="width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--bl));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 11px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pg),0 8px 24px var(--pg);animation:float 4s ease-in-out infinite" id="prof-av">A</div>
+          <div style="font-size:19px;font-weight:900;letter-spacing:-.4px" id="prof-nm">User</div>
+          <div style="font-size:12px;font-weight:700;margin-top:3px;color:var(--p2)" id="prof-pl">🆓 Free Plan</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px 14px">
+          <div class="glass-card" style="border-radius:var(--rsm);padding:13px;text-align:center;transition:all .25s"><div style="font-size:19px;font-weight:900;color:var(--or)" id="p-str">1</div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px">Streak</div></div>
+          <div class="glass-card" style="border-radius:var(--rsm);padding:13px;text-align:center;transition:all .25s"><div style="font-size:19px;font-weight:900;color:var(--ye)" id="p-xp">0</div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px">XP</div></div>
+          <div class="glass-card" style="border-radius:var(--rsm);padding:13px;text-align:center;transition:all .25s"><div style="font-size:19px;font-weight:900;color:var(--p2)" id="p-lv">Lv.1</div><div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px">Level</div></div>
+        </div>
+        <div class="px"><div class="glass-card" style="border-radius:var(--r);padding:0 16px">
+          <div class="sr" onclick="nav('subscription')"><div class="sr-l"><div class="sr-ico" style="background:var(--pgs)">💎</div><div class="sr-lbl">Abo & Pläne</div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr" onclick="nav('goals')"><div class="sr-l"><div class="sr-ico" style="background:var(--grs)">🎯</div><div class="sr-lbl">Ziele</div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr" onclick="nav('achievements')"><div class="sr-l"><div class="sr-ico" style="background:var(--yes)">🏆</div><div class="sr-lbl">Achievements</div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr" onclick="nav('settings')"><div class="sr-l"><div class="sr-ico" style="background:var(--s3)">⚙️</div><div class="sr-lbl">Einstellungen</div></div><div style="color:var(--t3)">›</div></div>
+          <div class="sr" onclick="doLogout()"><div class="sr-l"><div class="sr-ico" style="background:var(--ros)">🚪</div><div class="sr-lbl" style="color:var(--ro)">Abmelden</div></div><div style="color:var(--t3)">›</div></div>
+        </div></div>
+      </div>
+
+    </div><!-- /pw -->
+    <nav class="mob-nav">
+      <div class="mn on" id="mn-dashboard" onclick="nav('dashboard')"><div class="mn-ico">🏠</div>Start</div>
+      <div class="mn" id="mn-analytics" onclick="nav('analytics')"><div class="mn-ico">📊</div>Stats</div>
+      <div class="mn-add" onclick="openModal('addMeal')">＋</div>
+      <div class="mn" id="mn-food" onclick="nav('food')"><div class="mn-ico">🔍</div>Foods</div>
+      <div class="mn" id="mn-profile" onclick="nav('profile')"><div class="mn-ico">👤</div>Profil</div>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════════ DEV LOGIN ═══════════════════ -->
+<div id="screen-devlogin">
+  <div class="dev-login-box">
+    <div class="glass-strong" style="border-radius:24px;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(239,68,68,.15)">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#ef4444,#b91c1c);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px;box-shadow:0 8px 24px rgba(239,68,68,.4);animation:float 4s ease-in-out infinite">🛠️</div>
+        <div class="dev-badge">🔴 RESTRICTED ACCESS</div>
+        <div style="font-size:20px;font-weight:900;letter-spacing:-.4px">Developer Dashboard</div>
+        <div style="font-size:12px;color:var(--t3);margin-top:4px">Nur für autorisierte Entwickler</div>
+      </div>
+      <div class="field"><label style="color:rgba(239,68,68,.7)">Dev-Benutzername</label><input id="dev-u" class="finp" placeholder="Benutzername" style="border-color:rgba(239,68,68,.2)" onfocus="this.style.borderColor='rgba(239,68,68,.5)'" onblur="this.style.borderColor='rgba(239,68,68,.2)'" onkeydown="if(event.key==='Enter')devLogin()"></div>
+      <div class="field"><label style="color:rgba(239,68,68,.7)">Dev-Passwort</label><input type="password" id="dev-p" class="finp" placeholder="••••••••" style="border-color:rgba(239,68,68,.2)" onfocus="this.style.borderColor='rgba(239,68,68,.5)'" onblur="this.style.borderColor='rgba(239,68,68,.2)'" onkeydown="if(event.key==='Enter')devLogin()"></div>
+      <button onclick="devLogin()" style="width:100%;padding:13px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:none;border-radius:var(--rsm);font-size:14px;font-weight:700;cursor:pointer;transition:all .22s;font-family:var(--f);box-shadow:0 4px 18px rgba(239,68,68,.35)">🔐 Zugang anfordern</button>
+      <div id="dev-err" style="color:#ff6b6b;font-size:11.5px;margin-top:7px;text-align:center;min-height:16px"></div>
+      <div style="text-align:center;margin-top:12px"><button class="ghost" style="font-size:12px;padding:6px 12px" onclick="show('app')">← Zurück zur App</button></div>
+      <div style="margin-top:16px;padding:12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:var(--rsm);font-size:11px;color:rgba(255,107,107,.6);text-align:center">⚠️ Alle Zugriffe werden protokolliert. Unbefugter Zugriff ist strafbar.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ DEV DASHBOARD ═══════════════════ -->
+<div id="screen-dev">
+  <!-- DEV SIDEBAR -->
+  <div class="dev-sidebar">
+    <div class="dev-sidebar-logo">
+      <div class="dev-logo-mark">🛠️</div>
+      <div>
+        <div style="font-size:15px;font-weight:800;letter-spacing:-.3px">Dev Panel</div>
+        <div style="font-size:9.5px;color:rgba(239,68,68,.6);font-weight:700;text-transform:uppercase;letter-spacing:.8px">Admin Access</div>
+      </div>
+    </div>
+    <div style="flex:1;padding:10px 0;overflow-y:auto">
+      <div class="dev-nav-item on" id="dn-overview" onclick="devNav('overview')"><span>📊</span>Übersicht</div>
+      <div class="dev-nav-item" id="dn-users" onclick="devNav('users')"><span>👥</span>Nutzer</div>
+      <div class="dev-nav-item" id="dn-analytics" onclick="devNav('analytics')"><span>📈</span>Analytics</div>
+      <div class="dev-nav-item" id="dn-content" onclick="devNav('content')"><span>🍽️</span>Inhalte</div>
+      <div class="dev-nav-item" id="dn-settings" onclick="devNav('settings')"><span>⚙️</span>App-Settings</div>
+      <div class="dev-nav-item" id="dn-logs" onclick="devNav('logs')"><span>📋</span>Logs</div>
+      <div class="dev-nav-item" id="dn-broadcast" onclick="devNav('broadcast')"><span>📢</span>Broadcast</div>
+    </div>
+    <div style="padding:12px 8px;border-top:1px solid rgba(239,68,68,.12)">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:9px;cursor:pointer" onclick="show('app')">
+        <div class="dev-online"></div>
+        <div style="font-size:12px;color:rgba(255,255,255,.4)">Live · antonio</div>
+      </div>
+      <button onclick="show('app')" style="width:100%;margin-top:6px;padding:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;color:rgba(255,255,255,.4);font-size:12.5px;cursor:pointer;font-family:var(--f);transition:all .2s">← Zurück zur App</button>
+    </div>
+  </div>
+
+  <!-- DEV MAIN -->
+  <div class="dev-main">
+    <div class="dev-topbar">
+      <div id="dev-page-title" style="font-size:15px;font-weight:800">📊 Übersicht</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-size:11px;color:rgba(255,255,255,.3)" id="dev-last-refresh">Zuletzt aktualisiert: jetzt</div>
+        <button onclick="renderDevAll()" style="padding:6px 13px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:var(--rxs);color:#ff6b6b;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--f);transition:all .2s">🔄 Refresh</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="dev-overview" class="dev-section on">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:11px;margin-bottom:20px" id="dev-kpi-grid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+        <div class="glass-card" style="border-radius:var(--r);padding:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">📈 Einträge letzte 7 Tage</div>
+          <div class="dev-chart" id="dev-chart"></div>
+          <div style="display:flex;gap:5px;margin-top:8px" id="dev-chart-labels"></div>
+        </div>
+        <div class="glass-card" style="border-radius:var(--r);padding:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">🥧 Plan-Verteilung</div>
+          <div id="dev-plan-dist"></div>
+        </div>
+      </div>
+      <div class="glass-card" style="border-radius:var(--r);padding:18px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">🔴 Live-Aktivität (heute)</div>
+        <div id="dev-live-activity" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="dev-users" class="dev-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:700;color:var(--t2)">👥 Alle Nutzer verwalten</div>
+        <div style="display:flex;gap:8px">
+          <input id="dev-user-search" class="dev-input" placeholder="Suchen..." oninput="renderDevUsers()" style="width:180px">
+          <button onclick="devExportUsers()" class="dev-action-btn dev-btn-blue">📤 Export CSV</button>
+        </div>
+      </div>
+      <div class="glass-card" style="border-radius:var(--r);overflow:hidden">
+        <table class="dev-table">
+          <thead><tr><th>Status</th><th>Benutzer</th><th>Name</th><th>Plan</th><th>Einträge</th><th>Streak</th><th>XP</th><th>Reg.</th><th>Aktionen</th></tr></thead>
+          <tbody id="dev-users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div id="dev-analytics" class="dev-section">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div class="glass-card" style="border-radius:var(--r);padding:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px;color:var(--t2)">🍽️ Beliebteste Mahlzeiten</div>
+          <div style="font-size:11px;color:var(--t3);margin-bottom:14px">Über alle Nutzer</div>
+          <div id="dev-top-meals"></div>
+        </div>
+        <div class="glass-card" style="border-radius:var(--r);padding:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px;color:var(--t2)">⏰ Aktivste Tageszeiten</div>
+          <div style="font-size:11px;color:var(--t3);margin-bottom:14px">Wann tracken Nutzer?</div>
+          <div id="dev-peak-times"></div>
+        </div>
+      </div>
+      <div class="glass-card" style="border-radius:var(--r);padding:18px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">📊 Globale KH-Statistik</div>
+        <div id="dev-global-stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="dev-content" class="dev-section">
+      <div class="glass-card" style="border-radius:var(--r);padding:18px;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">🍎 Lebensmittel verwalten</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <input id="new-food-name" class="dev-input" placeholder="Name (z.B. Quinoa)" style="flex:1">
+          <input id="new-food-emoji" class="dev-input" placeholder="Emoji" style="width:70px">
+          <input id="new-food-kh" class="dev-input" placeholder="KH/100g" style="width:90px" type="number">
+          <select id="new-food-cat" class="dev-input" style="width:120px"><option value="getreide">Getreide</option><option value="obst">Obst</option><option value="gemuese">Gemüse</option><option value="suesses">Süßes</option><option value="getraenke">Getränke</option><option value="fertig">Fertig</option></select>
+          <button onclick="devAddFood()" class="dev-action-btn dev-btn-green" style="white-space:nowrap">+ Hinzufügen</button>
+        </div>
+        <div style="font-size:11px;color:var(--t3);margin-bottom:10px"><span id="food-count">40</span> Lebensmittel in der Datenbank</div>
+        <div id="dev-food-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:300px;overflow-y:auto"></div>
+      </div>
+      <div class="glass-card" style="border-radius:var(--r);padding:18px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">💡 Tipps verwalten</div>
+        <div id="dev-tips-list"></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <input id="new-tip-text" class="dev-input" placeholder="Neuer Tipp..." style="flex:1">
+          <button onclick="devAddTip()" class="dev-action-btn dev-btn-green">+ Tipp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="dev-settings" class="dev-section">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="glass-card" style="border-radius:var(--r);padding:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:16px;color:var(--t2)">⚙️ App-Einstellungen</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--b1)">
+            <div><div style="font-size:13px;font-weight:500">Registrierung erlaubt</div><div style="font-size:10.5px;color:var(--t3)">Neue Accounts erlauben</div></div>
+            <label class="dev-toggle"><input type="checkbox" checked id="dev-allow-reg"><div class="dev-toggle-track"></div><div class="dev-toggle-thumb"></div></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--b1)">
+            <div><div style="font-size:13px;font-weight:500">Maintenance Mode</div><div style="font-size:10.5px;color:var(--t3)">App für Nutzer sperren</div></div>
+            <label class="dev-toggle"><input type="checkbox" id="dev-maintenance"><div class="dev-toggle-track"></div><div class="dev-toggle-thumb"></div></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--b1)">
+            <div><div style="font-size:13px;font-weight:500">Free Plan Analytics</div><div style="font-size:10.5px;color:var(--t3)">Heatmap für Free sichtbar</div></div>
+            <label class="dev-toggle"><input type="checkbox" id="dev-free-analytics"><div class="dev-toggle-track"></div><div class="dev-toggle-thumb"></div></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0">
+            <div><div style="font-size:13px;font-weight:500">Dev-Modus sichtbar</div><div style="font-size:10.5px;color:var(--t3)">Dev-Button in Settings zeigen</div></div>
+            <label class="dev-toggle"><input type="checkbox" checked id="dev-visible"><div class="dev-toggle-track"></div><div class="dev-toggle-thumb"></div></label>
+          </div>
+        </div>
+        <div class="glass-card" style="border-radius:var(--r);padding:18px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:16px;color:var(--t2)">💰 Preise verwalten</div>
+          <div class="field"><label style="font-size:10px;color:var(--t3)">Plus – Monatspreis (€)</label><input class="dev-input" style="width:100%" value="4.99" id="price-plus-mo" type="number" step="0.01"></div>
+          <div class="field"><label style="font-size:10px;color:var(--t3)">Plus – Jahrespreis (€/Mo)</label><input class="dev-input" style="width:100%" value="3.99" id="price-plus-yr" type="number" step="0.01"></div>
+          <div class="field"><label style="font-size:10px;color:var(--t3)">Pro – Monatspreis (€)</label><input class="dev-input" style="width:100%" value="9.99" id="price-pro-mo" type="number" step="0.01"></div>
+          <div class="field"><label style="font-size:10px;color:var(--t3)">Pro – Jahrespreis (€/Mo)</label><input class="dev-input" style="width:100%" value="7.99" id="price-pro-yr" type="number" step="0.01"></div>
+          <button onclick="toast('💰 Preise aktualisiert!')" class="dev-action-btn dev-btn-green" style="width:100%;padding:9px;margin-top:4px">💾 Speichern</button>
+        </div>
+      </div>
+      <div class="glass-card" style="border-radius:var(--r);padding:18px;margin-top:14px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:rgba(239,68,68,.8)">⚠️ Gefährliche Aktionen</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button onclick="devResetAllData()" class="dev-action-btn dev-btn-red" style="padding:9px 16px">🗑️ Alle Nutzerdaten löschen</button>
+          <button onclick="devResetPlan()" class="dev-action-btn dev-btn-yellow" style="padding:9px 16px">⬇️ Alle auf Free downgraden</button>
+          <button onclick="toast('📧 System-Email gesendet!')" class="dev-action-btn dev-btn-blue" style="padding:9px 16px">📧 System-Email senden</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div id="dev-logs" class="dev-section">
+      <div class="glass-card" style="border-radius:var(--r);overflow:hidden">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:13px;font-weight:700;color:var(--t2)">📋 System-Logs</div>
+          <button onclick="devClearLogs()" class="dev-action-btn dev-btn-red" style="font-size:11px">Löschen</button>
+        </div>
+        <div id="dev-log-list" style="font-family:monospace;font-size:11.5px;padding:14px 18px;max-height:450px;overflow-y:auto;color:rgba(255,255,255,.5);line-height:2"></div>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div id="dev-broadcast" class="dev-section">
+      <div class="glass-card" style="border-radius:var(--r);padding:20px;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">📢 Broadcast-Nachricht senden</div>
+        <div class="field"><label>Nachricht-Titel</label><input class="dev-input" style="width:100%" id="bc-title" placeholder="z.B. Neue Features verfügbar!"></div>
+        <div class="field"><label>Nachricht</label><textarea class="dev-input" id="bc-msg" rows="3" style="width:100%;resize:none" placeholder="Deine Nachricht an alle Nutzer..."></textarea></div>
+        <div class="field">
+          <label>Zielgruppe</label>
+          <select class="dev-input" id="bc-target" style="width:100%">
+            <option value="all">Alle Nutzer</option>
+            <option value="free">Nur Free-Nutzer</option>
+            <option value="plus">Nur Plus-Nutzer</option>
+            <option value="pro">Nur Pro-Nutzer</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onclick="devSendBroadcast()" class="dev-action-btn dev-btn-green" style="padding:10px 20px;font-size:13px">📢 Senden</button>
+          <button onclick="toast('👁️ Vorschau: '+document.getElementById(\'bc-title\').value)" class="dev-action-btn dev-btn-blue" style="padding:10px 16px;font-size:13px">Vorschau</button>
+        </div>
+      </div>
+      <div class="glass-card" style="border-radius:var(--r);padding:18px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--t2)">📜 Broadcast-Verlauf</div>
+        <div id="dev-bc-history" style="font-size:12.5px;color:var(--t2)">Noch keine Broadcasts gesendet.</div>
+      </div>
+    </div>
+
+  </div><!-- /dev-main -->
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── STORAGE ───
+const M={};
+const ls={
+  get:k=>{try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return M[k]||null},
+  set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}M[k]=v},
+  del:k=>{try{localStorage.removeItem(k)}catch(e){}delete M[k]}
+};
+const getU=()=>{try{return JSON.parse(ls.get('u')||'{}')}catch(e){return{}}};
+const saveU=u=>ls.set('u',JSON.stringify(u));
+const getS=u=>{try{return JSON.parse(ls.get('s_'+u)||'null')}catch(e){return null}};
+const saveS=()=>{if(CU)ls.set('s_'+CU,JSON.stringify(ST))};
+
+// ─── STATE ───
+let CU=null,CUN='User';
+let ST={entries:[],goals:{kh:250,water:8,steps:8000},plan:'free',streak:1,xp:0,level:1};
+let gcMeal=[],injSides={bolus:null,basal:null},injLog=[];
+let foodFilter='alle',tempW=0;
+let mKH=0,sKH=0,iU=0,mType='Frühstück',iType='Bolus';
+let curPg='dashboard';
+let payPlan='plus',payBilling='monthly',payMethod='card';
+let prevScreen='app';
+
+// ─── HELPERS ───
+const T=()=>new Date().toDateString();
+const TN=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const greet=n=>{const h=new Date().getHours();return h<12?'Guten Morgen, '+n+' ☀️':h<18?'Hallo, '+n+' 👋':'Guten Abend, '+n+' 🌙'};
+const last7=()=>{const d=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);d.push(x)}return d};
+const DL=['So','Mo','Di','Mi','Do','Fr','Sa'];
+
+// ─── TOAST ───
+let tt;
+function toast(m,dur=2400){const e=document.getElementById('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),dur)}
+
+// ─── SHOW ───
+function show(id){
+  ['landing','auth','onboard','app','payment','dev','devlogin'].forEach(s=>{
+    const e=document.getElementById('screen-'+s);
+    if(e){e.classList.remove('active')}
+  });
+  const el=document.getElementById('screen-'+id);
+  if(el)el.classList.add('active');
+}
+
+// ─── AUTH ───
+function authTab(t){
+  document.getElementById('af-login').classList.toggle('on',t==='login');
+  document.getElementById('af-reg').classList.toggle('on',t==='register');
+  document.getElementById('at-li').classList.toggle('on',t==='login');
+  document.getElementById('at-rg').classList.toggle('on',t==='register');
+  document.getElementById('li-err').textContent='';
+  document.getElementById('rg-err').textContent='';
+}
+function doLogin(){
+  const u=(document.getElementById('li-u').value||'').trim();
+  const p=document.getElementById('li-p').value||'';
+  const e=document.getElementById('li-err');e.textContent='';
+  if(!u){e.textContent='Benutzernamen eingeben.';return}
+  if(!p){e.textContent='Passwort eingeben.';return}
+  const users=getU();
+  if(!users[u]){e.textContent='Kein Konto gefunden.';return}
+  if(users[u].pass!==p){e.textContent='Falsches Passwort.';return}
+  CU=u;CUN=users[u].name||u;
+  const s=getS(u);if(s)ST={...ST,...s};
+  ls.set('last',u);
+  const ob=ls.get('ob_'+u);
+  if(ob){launch()}else{showOnboard()}
+}
+function doRegister(){
+  const n=(document.getElementById('rg-n').value||'').trim();
+  const u=(document.getElementById('rg-u').value||'').trim();
+  const p=document.getElementById('rg-p').value||'';
+  const e=document.getElementById('rg-err');const ok=document.getElementById('rg-ok');
+  e.textContent='';ok.style.display='none';
+  if(!n){e.textContent='Namen eingeben.';return}
+  if(!u){e.textContent='Benutzernamen eingeben.';return}
+  if(!p){e.textContent='Passwort eingeben.';return}
+  if(p.length<4){e.textContent='Mind. 4 Zeichen.';return}
+  const users=getU();
+  if(users[u]){e.textContent='Benutzername vergeben.';return}
+  users[u]={name:n,pass:p,created:new Date().toLocaleDateString('de-DE')};
+  saveU(users);
+  ok.style.display='block';ok.textContent='✓ Erstellt! Jetzt anmelden.';
+  setTimeout(()=>{authTab('login');document.getElementById('li-u').value=u},1600);
+}
+function doLogout(){saveS();ls.del('last');CU=null;ST={entries:[],goals:{kh:250,water:8,steps:8000},plan:'free',streak:1,xp:0,level:1};gcMeal=[];injLog=[];show('landing')}
+
+// ─── ONBOARDING ───
+let obS=0,obSel=[];
+const obSteps=[
+  {q:'Was sind deine Ziele?',sub:'Wähle alles aus was auf dich zutrifft.',opts:[{i:'🥗',t:'Ernährung',s:'KH tracken'},{i:'💧',t:'Mehr trinken',s:'Wasser'},{i:'🏃',t:'Aktiver sein',s:'Sport'},{i:'📊',t:'Analytics',s:'Daten'},{i:'🔥',t:'Streaks',s:'Routine'},{i:'🧘',t:'Wellness',s:'Balance'}]},
+  {q:'Wie isst du typisch?',sub:'Hilft uns dein Dashboard zu personalisieren.',opts:[{i:'☀️',t:'3 Mahlzeiten',s:'Klassisch'},{i:'🥨',t:'Mit Snacks',s:'4–6 täglich'},{i:'⏰',t:'Intervallfasten',s:'Zeitfenster'},{i:'🥗',t:'Flexibel',s:'Je nach Tag'}]},
+  {q:'Was motiviert dich?',sub:'Wir passen dein Erlebnis an.',opts:[{i:'🏆',t:'Achievements',s:'Badges'},{i:'📈',t:'Fortschritt',s:'Charts'},{i:'🔥',t:'Streak',s:'Täglich'},{i:'😊',t:'Wohlbefinden',s:'Wellness'}]},
+];
+function showOnboard(){obS=0;obSel=[];show('onboard');renderOb()}
+function renderOb(){
+  document.getElementById('ob-prog').innerHTML=obSteps.map((_,i)=>`<div class="ob-dot${i<=obS?' on':''}"></div>`).join('');
+  const c=obSteps[obS];
+  document.getElementById('ob-content').innerHTML=`
+    <div style="animation:fadeUp .35s ease">
+      <div class="ob-q">${c.q}</div><div class="ob-sub">${c.sub}</div>
+      <div class="ob-opts">${c.opts.map(o=>`<div class="ob-opt glass-card${obSel.includes(o.t)?' on':''}" onclick="obTog('${o.t}',this)">
+        <div class="ob-ico">${o.i}</div><div class="ob-t">${o.t}</div><div class="ob-s">${o.s}</div>
+      </div>`).join('')}</div>
+      <button class="btn btn-p" onclick="obNext()">${obS<obSteps.length-1?'Weiter →':'Los geht\'s! 🚀'}</button>
+      ${obS>0?`<button class="btn btn-s" onclick="obBack()">Zurück</button>`:''}
+    </div>`;
+}
+function obTog(t,el){el.classList.toggle('on');obSel.includes(t)?obSel=obSel.filter(x=>x!==t):obSel.push(t)}
+function obNext(){if(obS<obSteps.length-1){obS++;renderOb()}else{ls.set('ob_'+CU,'1');launch()}}
+function obBack(){if(obS>0){obS--;renderOb()}}
+
+// ─── LAUNCH ───
+function launch(){
+  show('app');
+  refreshSb();refreshDash();refreshAnalytics();refreshMeals();refreshGoals();refreshProgress();refreshAchievements();refreshSub();refreshProfile();
+  populateGcSel();renderFoods();renderBrands();renderTips();renderInjLog();
+  nav('dashboard');
+  animCounters();
+}
+function refreshSb(){
+  const pp={free:'🆓 Free',plus:'⭐ Plus',pro:'🚀 Pro'};
+  const pc={free:'pip-free',plus:'pip-plus',pro:'pip-pro'};
+  document.getElementById('sb-av').textContent=CUN.charAt(0).toUpperCase();
+  document.getElementById('sb-name').textContent=CUN;
+  const pip=document.getElementById('sb-pip');pip.textContent={free:'Free',plus:'Plus ⭐',pro:'Pro 🚀'}[ST.plan]||'Free';pip.className='pip '+(pc[ST.plan]||'pip-free');
+  document.getElementById('sb-streak').textContent=`🔥 ${ST.streak||1}d · ${ST.xp||0} XP · Lv.${ST.level||1}`;
+  document.getElementById('tb-plan').textContent=pp[ST.plan]||'🆓 Free';
+}
+
+// ─── NAVIGATION ───
+const pgLbls={dashboard:'Dashboard',analytics:'Analytics',meals:'Mahlzeiten',goals:'Ziele',progress:'Fortschritt',achievements:'Achievements',food:'Lebensmittel',gramcalc:'Gramm-Rechner',nutr:'Nährwert-Links',inject:'Spritzen-Tracker',tips:'Tipps & Regeln',subscription:'Abo & Pläne',settings:'Einstellungen',profile:'Profil'};
+function nav(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sbi').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.mn').forEach(m=>m.classList.remove('on'));
+  const pg=document.getElementById('pg-'+id);if(pg)pg.classList.add('on');
+  const sbi=document.querySelector(`.sbi[data-p="${id}"]`);if(sbi)sbi.classList.add('on');
+  const mn=document.getElementById('mn-'+id);if(mn)mn.classList.add('on');
+  document.getElementById('tb-title').textContent=pgLbls[id]||id;
+  curPg=id;closeSb();
+  if(id==='analytics')refreshAnalytics();
+  if(id==='meals')refreshMeals();
+  if(id==='goals')refreshGoals();
+  if(id==='progress')refreshProgress();
+  if(id==='achievements')refreshAchievements();
+  if(id==='subscription')refreshSub();
+  if(id==='profile')refreshProfile();
+  if(id==='food')renderFoods();
+  if(id==='nutr')renderBrands();
+  if(id==='tips')renderTips();
+  if(id==='inject')renderInjLog();
+  if(id==='gramcalc'){populateGcSel();renderGcList()}
+  if(id==='dashboard')refreshDash();
+}
+function openSb(){document.getElementById('sb').classList.add('open');document.getElementById('sb-backdrop').classList.add('on')}
+function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('sb-backdrop').classList.remove('on')}
+
+// ─── DASHBOARD ───
+const typMap={meal:{i:'🍽️',bg:'var(--bls)'},snack:{i:'🍎',bg:'var(--grs)'},water:{i:'💧',bg:'rgba(45,212,168,.12)'},steps:{i:'🏃',bg:'var(--ors)'},insulin:{i:'💉',bg:'var(--pgs)'},note:{i:'📝',bg:'var(--yes)'},mood:{i:'😊',bg:'var(--yes)'},drink:{i:'☕',bg:'var(--bls)'}};
+function refreshDash(){
+  const t=T(),te=ST.entries.filter(e=>e.date===t);
+  const kh=te.filter(e=>e.type==='meal'||e.type==='snack').reduce((s,e)=>s+(e.kh||0),0);
+  const ml=te.filter(e=>e.type==='meal'||e.type==='snack').length;
+  const w=te.find(e=>e.type==='water')?.glasses||0;
+  const s=te.find(e=>e.type==='steps')?.steps||0;
+  const g=ST.goals;
+  document.getElementById('dash-greet').textContent=greet(CUN);
+  document.getElementById('dash-meta').textContent=`🔥 ${ST.streak||1} Tage · ${ST.xp||0} XP · Lv.${ST.level||1}`;
+  document.getElementById('mc-kh').textContent=kh;document.getElementById('mc-kh-g').textContent=g.kh;
+  document.getElementById('mc-w').textContent=w;document.getElementById('mc-w-g').textContent=g.water;
+  document.getElementById('mc-s').textContent=s>=1000?(s/1000).toFixed(1)+'k':s;document.getElementById('mc-s-g').textContent=g.steps;
+  document.getElementById('mc-m').textContent=ml;
+  const kp=Math.min(kh/g.kh*100,100),wp=Math.min(w/g.water*100,100),sp=Math.min(s/g.steps*100,100),mp=Math.min(ml/5*100,100);
+  document.getElementById('mc-kh-bar').style.width=kp+'%';document.getElementById('mc-w-bar').style.width=wp+'%';document.getElementById('mc-s-bar').style.width=sp+'%';document.getElementById('mc-m-bar').style.width=mp+'%';
+  document.getElementById('mc-kh-b').textContent=Math.round(kp)+'%';document.getElementById('mc-w-b').textContent=w+'/'+g.water;document.getElementById('mc-s-b').textContent=s>0?Math.round(sp)+'%':'—';document.getElementById('mc-m-b').textContent=ml;
+  renderWeekChart('dash-chart',82);
+  const ins=[];const h=new Date().getHours();
+  if(w<g.water&&h>12)ins.push({i:'💧',bg:'rgba(61,158,255,.12)',t:`Erst <b>${w}/${g.water}</b> Gläser Wasser.`});
+  if(ST.streak>=3)ins.push({i:'🔥',bg:'rgba(255,144,82,.12)',t:`<b>${ST.streak} Tage Streak!</b>`});
+  if(ml===0&&h>10)ins.push({i:'🍽️',bg:'rgba(124,111,255,.1)',t:'Noch <b>keine Mahlzeit</b> heute.'});
+  if(!ins.length)ins.push({i:'✨',bg:'rgba(255,255,255,.04)',t:'<b>Bereit!</b> Tracke deine erste Mahlzeit.'});
+  document.getElementById('dash-insights').innerHTML=ins.slice(0,3).map(x=>`<div class="ins glass"><div class="ins-ico" style="background:${x.bg}">${x.i}</div><div class="ins-txt">${x.t}</div></div>`).join('');
+  document.getElementById('streak-big').textContent=ST.streak||1;
+  document.getElementById('srow').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map((d,i)=>{const c=i<(ST.streak||1)-1?'done':i===(ST.streak||1)-1?'today':'miss';return`<div class="sd ${c}">${d}</div>`}).join('');
+  const feed=document.getElementById('dash-feed');
+  const today=te.slice(0,7);
+  if(!today.length){feed.innerHTML='<div style="padding:20px 0;text-align:center;color:var(--t3);font-size:12.5px">Noch keine Einträge.<br>Füge deine erste Mahlzeit hinzu! 👆</div>';return}
+  feed.innerHTML=today.map(e=>{const m=typMap[e.type]||{i:'📋',bg:'var(--s3)'};const v=e.kh>0?`${e.kh}g KH`:e.glasses?`${e.glasses} Gl`:e.steps?`${(+e.steps).toLocaleString('de')} Schritte`:e.units?`${e.units} IE`:'—';return`<div class="fi"><div class="fi-ico" style="background:${m.bg}">${m.i}</div><div style="flex:1;min-width:0"><div class="fi-name">${e.name}</div><div class="fi-meta">${e.mealType||''}${e.note?' · '+e.note.slice(0,22):''}</div></div><div style="text-align:right;flex-shrink:0"><div class="fi-val">${v}</div><div class="fi-time">${e.time}</div></div></div>`}).join('');
+}
+function renderWeekChart(id,h){
+  const el=document.getElementById(id);if(!el)return;
+  const data=last7().map(d=>{const ds=d.toDateString();return{lbl:DL[d.getDay()],kh:ST.entries.filter(e=>e.date===ds&&(e.type==='meal'||e.type==='snack')).reduce((s,e)=>s+(e.kh||0),0),t:ds===T()}});
+  const mx=Math.max(...data.map(d=>d.kh),1);
+  el.innerHTML=data.map(d=>{const p=Math.max(d.kh/mx*100,d.kh>0?6:2);const bg=d.t?'linear-gradient(0deg,var(--p),var(--bl))':d.kh>0?'rgba(124,111,255,.38)':'var(--s3)';return`<div class="cb-col"><div class="cb-wrap"><div class="cb" style="height:${p}%;background:${bg}" title="${d.kh}g KH"></div></div><div class="cb-lbl">${d.lbl}</div></div>`}).join('');
+}
+
+// ─── ANALYTICS ───
+function refreshAnalytics(){
+  const data=last7().map(d=>{const ds=d.toDateString();return{kh:ST.entries.filter(e=>e.date===ds&&(e.type==='meal'||e.type==='snack')).reduce((s,e)=>s+(e.kh||0),0),w:ST.entries.find(e=>e.date===ds&&e.type==='water')?.glasses||0}});
+  const hk=data.filter(d=>d.kh>0);
+  const avgKH=hk.length?Math.round(hk.reduce((s,d)=>s+d.kh,0)/hk.length):0;
+  const avgW=Math.round(data.reduce((s,d)=>s+d.w,0)/7*10)/10;
+  const m7=ST.entries.filter(e=>(e.type==='meal'||e.type==='snack')&&(new Date()-new Date(e.date))<7*864e5).length;
+  document.getElementById('an-kh').textContent=avgKH?avgKH+'g':'—';
+  document.getElementById('an-w').textContent=avgW||'—';
+  document.getElementById('an-m').textContent=m7||'—';
+  document.getElementById('an-str').textContent=(ST.streak||1)+'d';
+  renderWeekChart('an-chart',120);
+  const cells=[];for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toDateString();cells.push(Math.min(ST.entries.filter(e=>e.date===ds&&(e.type==='meal'||e.type==='snack')).length,4))}
+  document.getElementById('an-hm').innerHTML=cells.map(v=>`<div class="hm hm${v}"></div>`).join('');
+  document.getElementById('an-lock').style.display=ST.plan==='free'?'flex':'none';
+  document.getElementById('an-lock2').style.display=ST.plan!=='pro'?'flex':'none';
+}
+
+// ─── MEALS ───
+function refreshMeals(){
+  const me=ST.entries.filter(e=>e.type==='meal'||e.type==='snack');
+  document.getElementById('meals-c').textContent=me.length+' Einträge gesamt';
+  const grp={};me.forEach(e=>{if(!grp[e.date])grp[e.date]=[];grp[e.date].push(e)});
+  const max=ST.plan==='free'?3:30;const dates=Object.keys(grp).slice(0,max);
+  const el=document.getElementById('meals-list');
+  if(!dates.length){el.innerHTML='<div class="glass-card" style="border-radius:var(--r);padding:28px;text-align:center;color:var(--t3)"><div style="font-size:28px;margin-bottom:9px">🍽️</div><div style="font-size:13.5px;font-weight:700;margin-bottom:4px">Noch keine Mahlzeiten</div></div>';return}
+  el.innerHTML=dates.map(d=>`<div style="margin-bottom:13px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:6px">${d===T()?'Heute':d}</div><div class="glass-card" style="border-radius:var(--r);padding:0 14px">${grp[d].map(e=>`<div class="fi"><div class="fi-ico" style="background:${e.type==='snack'?'var(--grs)':'var(--bls)'}">${e.type==='snack'?'🍎':'🍽️'}</div><div style="flex:1;min-width:0"><div class="fi-name">${e.name}</div><div class="fi-meta">${e.mealType||''}</div></div><div style="text-align:right;flex-shrink:0"><div class="fi-val">${e.kh>0?e.kh+'g KH':'—'}</div><div class="fi-time">${e.time}</div></div></div>`).join('')}</div></div>`).join('');
+  if(ST.plan==='free'&&me.length>0)el.innerHTML+='<div class="glass-card" style="border-radius:var(--r);padding:18px;text-align:center;border-color:rgba(124,111,255,.2)"><div style="font-size:20px;margin-bottom:6px">🔒</div><div style="font-size:13px;font-weight:700;margin-bottom:3px">Unbegrenzte Historie</div><div style="font-size:11.5px;color:var(--t2);margin-bottom:12px">Mit Plus verfügbar.</div><button class="btn btn-ye" onclick="goPayment(\'plus\')" style="width:auto;padding:9px 20px;font-size:13px">⭐ Plus holen →</button></div>';
+}
+
+// ─── GOALS ───
+function refreshGoals(){
+  const t=T();
+  const hb=[{i:'💧',l:'Wasser tracken',d:ST.entries.some(e=>e.date===t&&e.type==='water')},{i:'🍽️',l:'3 Mahlzeiten',d:ST.entries.filter(e=>e.date===t&&(e.type==='meal'||e.type==='snack')).length>=3},{i:'🏃',l:'Schritte eintragen',d:ST.entries.some(e=>e.date===t&&e.type==='steps')},{i:'📝',l:'Notiz schreiben',d:ST.entries.some(e=>e.date===t&&e.type==='note')},{i:'💉',l:'Insulin dokumentieren',d:ST.entries.some(e=>e.date===t&&e.type==='insulin')}];
+  const done=hb.filter(h=>h.d).length;
+  document.getElementById('goals-sub').textContent=`${done}/${hb.length} heute`;
+  document.getElementById('habits-list').innerHTML=hb.map((h,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:${i<hb.length-1?'1px solid var(--b1)':'none'};transition:all .2s"><div style="width:30px;height:30px;border-radius:9px;background:${h.d?'var(--grs)':'rgba(255,255,255,.04)'};display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .3s">${h.d?'✅':h.i}</div><div style="font-size:13px;font-weight:500;color:${h.d?'var(--t1)':'var(--t2)'};text-decoration:${h.d?'line-through':'none'};flex:1;transition:all .3s">${h.l}</div><div style="width:7px;height:7px;border-radius:50%;background:${h.d?'var(--gr)':'var(--s4)'};transition:all .3s;box-shadow:${h.d?'0 0 6px var(--gr)':'none'}"></div></div>`).join('');
+  document.getElementById('g-kh').value=ST.goals.kh;document.getElementById('g-w').value=ST.goals.water;document.getElementById('g-s').value=ST.goals.steps;
+}
+function saveGoals(){ST.goals.kh=+document.getElementById('g-kh').value||250;ST.goals.water=+document.getElementById('g-w').value||8;ST.goals.steps=+document.getElementById('g-s').value||8000;saveS();refreshDash();refreshGoals();toast('🎯 Ziele gespeichert!')}
+
+// ─── PROGRESS ───
+function refreshProgress(){
+  const e=ST.entries;const tm=e.filter(x=>x.type==='meal'||x.type==='snack').length;const tk=e.filter(x=>x.type==='meal'||x.type==='snack').reduce((s,x)=>s+(x.kh||0),0);const td=[...new Set(e.map(x=>x.date))].length;const xp=ST.xp||0;const lv=ST.level||1;
+  document.getElementById('prog-stats').innerHTML=[{v:td,l:'Tage',i:'📅',c:'var(--p2)'},{v:tm,l:'Mahlzeiten',i:'🍽️',c:'var(--bl)'},{v:tk+'g',l:'KH gesamt',i:'🥗',c:'var(--gr)'},{v:xp,l:'XP',i:'⚡',c:'var(--ye)'},{v:'Lv.'+lv,l:'Level',i:'🎮',c:'var(--or)'},{v:(ST.streak||1)+'d',l:'Streak',i:'🔥',c:'var(--ro)'}].map(s=>`<div class="ps glass-card" style="border-radius:var(--rsm)"><div style="font-size:18px;margin-bottom:6px">${s.i}</div><div class="ps-val" style="color:${s.c}">${s.v}</div><div class="ps-lbl">${s.l}</div></div>`).join('');
+  document.getElementById('prog-lev').textContent='Level '+lv;document.getElementById('prog-xp').textContent=xp+' / '+(lv*500)+' XP';document.getElementById('pl1').textContent='Lv.'+lv;document.getElementById('pl2').textContent='Lv.'+(lv+1);document.getElementById('prog-bar').style.width=Math.min((xp%500)/500*100,100)+'%';
+}
+
+// ─── ACHIEVEMENTS ───
+function refreshAchievements(){
+  const e=ST.entries;const tm=e.filter(x=>x.type==='meal'||x.type==='snack').length;const td=[...new Set(e.map(x=>x.date))].length;
+  const bs=[{i:'🌟',n:'Erster Tag',earned:e.length>0},{i:'🔥',n:'3er Streak',earned:(ST.streak||1)>=3},{i:'💧',n:'Hydro-Held',earned:e.some(x=>x.type==='water'&&x.glasses>=8)},{i:'🥗',n:'7 Mahlzeiten',earned:tm>=7},{i:'🏃',n:'Läufer',earned:e.some(x=>x.type==='steps'&&x.steps>=5000)},{i:'📝',n:'Notizblock',earned:e.some(x=>x.type==='note')},{i:'🌙',n:'7er Streak',earned:(ST.streak||1)>=7},{i:'🏆',n:'30 Mahlzeiten',earned:tm>=30},{i:'📅',n:'7 Tage',earned:td>=7},{i:'💎',n:'30 Tage',earned:td>=30},{i:'⚡',n:'500 XP',earned:(ST.xp||0)>=500},{i:'🎯',n:'Ziel-Master',earned:false}];
+  const earn=bs.filter(b=>b.earned).length;
+  document.getElementById('ach-sub').textContent=earn+'/12 freigeschaltet';
+  document.getElementById('ach-lev').textContent='Level '+(ST.level||1);document.getElementById('ach-xp').textContent=(ST.xp||0)+' XP';document.getElementById('ach-earn').textContent=earn+' 🏅';
+  document.getElementById('ach-bar').style.width=(earn/12*100)+'%';
+  document.getElementById('badges').innerHTML=bs.map((b,idx)=>`<div class="bgi" style="animation-delay:${idx*.05}s"><div class="bg-ico ${b.earned?'earn':'lock'}">${b.i}${b.earned?'<div class="bg-chk">✓</div>':''}</div><div class="bg-name">${b.n}</div></div>`).join('');
+}
+
+// ─── FOODS ───
+const FOODS=[
+  {n:'Weißbrot',e:'🍞',kh:49,c:'getreide'},{n:'Vollkornbrot',e:'🍞',kh:40,c:'getreide'},{n:'Toastbrot',e:'🍞',kh:48,c:'getreide'},{n:'Brötchen',e:'🥐',kh:54,c:'getreide'},{n:'Croissant',e:'🥐',kh:46,c:'getreide'},{n:'Pasta gek.',e:'🍝',kh:25,c:'getreide'},{n:'Pasta roh',e:'🍝',kh:72,c:'getreide'},{n:'Reis weiß',e:'🍚',kh:28,c:'getreide'},{n:'Reis braun',e:'🍚',kh:23,c:'getreide'},{n:'Haferflocken',e:'🥣',kh:62,c:'getreide'},{n:'Cornflakes',e:'🥣',kh:84,c:'getreide'},{n:'Wrap',e:'🌯',kh:52,c:'getreide'},
+  {n:'Kartoffeln',e:'🥔',kh:17,c:'gemuese'},{n:'Pommes',e:'🍟',kh:35,c:'gemuese'},{n:'Mais',e:'🌽',kh:19,c:'gemuese'},{n:'Karotten',e:'🥕',kh:10,c:'gemuese'},{n:'Erbsen',e:'🫛',kh:14,c:'gemuese'},{n:'Zwiebeln',e:'🧅',kh:9,c:'gemuese'},
+  {n:'Banane',e:'🍌',kh:23,c:'obst'},{n:'Apfel',e:'🍎',kh:14,c:'obst'},{n:'Orange',e:'🍊',kh:12,c:'obst'},{n:'Trauben',e:'🍇',kh:17,c:'obst'},{n:'Erdbeeren',e:'🍓',kh:8,c:'obst'},{n:'Mango',e:'🥭',kh:15,c:'obst'},{n:'Ananas',e:'🍍',kh:13,c:'obst'},{n:'Kiwi',e:'🥝',kh:15,c:'obst'},
+  {n:'Schokolade',e:'🍫',kh:56,c:'suesses'},{n:'Kekse',e:'🍪',kh:70,c:'suesses'},{n:'Gummibärchen',e:'🐻',kh:77,c:'suesses'},{n:'Honig',e:'🍯',kh:80,c:'suesses'},{n:'Marmelade',e:'🫙',kh:65,c:'suesses'},{n:'Eis Vanille',e:'🍦',kh:23,c:'suesses'},
+  {n:'Orangensaft',e:'🥤',kh:10,c:'getraenke'},{n:'Cola/Limo',e:'🥤',kh:11,c:'getraenke'},{n:'Apfelsaft',e:'🧃',kh:11,c:'getraenke'},{n:'Sportgetränk',e:'💧',kh:6,c:'getraenke'},{n:'Milch',e:'🥛',kh:5,c:'getraenke'},
+  {n:'Pizza',e:'🍕',kh:30,c:'fertig'},{n:'Burger',e:'🍔',kh:26,c:'fertig'},{n:'Döner',e:'🌮',kh:32,c:'fertig'},{n:'TK-Pizza',e:'🍕',kh:35,c:'fertig'},
+];
+const CMAP={getreide:'Getreide',obst:'Obst',gemuese:'Gemüse',suesses:'Süßes',getraenke:'Getränke',fertig:'Fertiggericht'};
+
+function renderFoods(){
+  const q=(document.getElementById('food-q')?.value||'').toLowerCase();
+  const grid=document.getElementById('food-grid');const nores=document.getElementById('food-nores');if(!grid)return;
+  const list=FOODS.filter(f=>f.n.toLowerCase().includes(q)&&(foodFilter==='alle'||f.c===foodFilter));
+  if(!list.length){grid.innerHTML='';nores.style.display='block';return}
+  nores.style.display='none';
+  grid.innerHTML=list.map((f,idx)=>{const cl=f.kh<20?'var(--gr)':f.kh<50?'var(--ye)':'var(--ro)';const p=Math.min(f.kh/90*100,100);return`<div class="fcard glass-card" onclick="foodToCalc('${f.n}',${f.kh})" style="animation:fadeUp .3s ${idx*.03}s ease both">
+    <div class="fcard-emoji">${f.e}</div><div class="fcard-name">${f.n}</div><div class="fcard-cat">${CMAP[f.c]}</div>
+    <div class="fcard-kh-val" style="color:${cl}">${f.kh}<span class="fcard-kh-unit">g/100g</span></div>
+    <div class="fcard-bar"><div class="fcard-bar-fill" style="width:${p}%;background:${cl}"></div></div>
+  </div>`}).join('');
+}
+function setFC(cat,el){foodFilter=cat;document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderFoods()}
+function foodToCalc(name,kh){nav('gramcalc');setTimeout(()=>{const s=document.getElementById('gc-sel');if(s){for(let i=0;i<s.options.length;i++){if(s.options[i].text===name){s.selectedIndex=i;break}}}const ki=document.getElementById('gc-kh');if(ki){ki.value=kh;gcCalc()}},80)}
+
+// ─── GRAMM-RECHNER ───
+function populateGcSel(){const s=document.getElementById('gc-sel');if(!s)return;s.innerHTML='<option value="">-- wählen --</option>';FOODS.forEach(f=>{const o=document.createElement('option');o.value=f.kh;o.text=f.n;s.appendChild(o)})}
+function gcFromSel(){const s=document.getElementById('gc-sel');if(s&&s.value){document.getElementById('gc-kh').value=s.value;gcCalc()}}
+function gcCalc(){
+  const kh=parseFloat(document.getElementById('gc-kh')?.value)||0,g=parseFloat(document.getElementById('gc-g')?.value)||0;
+  const res=document.getElementById('gc-res'),form=document.getElementById('gc-form'),box=document.getElementById('gc-dreisatz'),dt=document.getElementById('gc-dt');
+  if(!kh||!g){if(res)res.textContent='—';if(form)form.textContent='';if(box)box.style.display='none';return}
+  const v=kh*g/100;
+  if(res)res.textContent=v.toFixed(1);if(form)form.textContent=`${g}g × ${kh} ÷ 100`;
+  if(box)box.style.display='block';if(dt)dt.innerHTML=`100g → ${kh}g KH<br>${g}g → <strong style="color:var(--gr)">${v.toFixed(1)}g KH</strong>`;
+}
+function gcAdd(){
+  const kh=parseFloat(document.getElementById('gc-kh')?.value)||0,g=parseFloat(document.getElementById('gc-g')?.value)||0;
+  if(!kh||!g){toast('❌ KH/100g und Gramm eingeben!');return}
+  const s=document.getElementById('gc-sel');const name=s&&s.value?s.options[s.selectedIndex].text:'Lebensmittel';
+  const v=kh*g/100;gcMeal.push({name:`${name} (${g}g)`,kh:v});
+  addEntry({type:'meal',mealType:'Mahlzeit',name:`${name} (${g}g)`,kh:Math.round(v)});
+  renderGcList();toast('➕ Hinzugefügt! +20 XP');
+}
+function renderGcList(){
+  const el=document.getElementById('gc-list');const tot=document.getElementById('gc-tot');if(!el)return;
+  if(!gcMeal.length){el.innerHTML='<div style="padding:12px 0;text-align:center;color:var(--t3);font-size:11.5px">Noch nichts.</div>';if(tot)tot.textContent='0g';return}
+  el.innerHTML=gcMeal.map((it,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b1)"><span style="font-size:12.5px">${it.name}</span><div style="display:flex;align-items:center;gap:7px"><span style="font-size:12.5px;font-weight:700;color:var(--p2)">${it.kh.toFixed(1)}g</span><span onclick="gcRm(${i})" style="color:var(--t3);cursor:pointer;font-size:11px;padding:2px 5px;border-radius:4px;transition:all .15s" onmouseenter="this.style.color='var(--ro)'" onmouseleave="this.style.color='var(--t3)'">✕</span></div></div>`).join('');
+  const t=gcMeal.reduce((s,i)=>s+i.kh,0);if(tot)tot.textContent=t.toFixed(1)+'g';
+}
+function gcRm(i){gcMeal.splice(i,1);renderGcList()}
+
+// ─── BRANDS ───
+const BRANDS=[
+  {n:"McDonald's",e:'🍔',d:'Nährwerte aller Produkte',tag:'fast',l:'Fastfood',url:'https://www.mcdonalds.com/de/de-de/produktnaehrwerte.html',kw:'mcdonalds burger fastfood'},
+  {n:'Burger King',e:'👑',d:'Nährwerttabellen',tag:'fast',l:'Fastfood',url:'https://www.burgerking.de/menu/naehrwerte',kw:'burger king bk'},
+  {n:'KFC',e:'🍗',d:'Nährwerte & Kalorien',tag:'fast',l:'Fastfood',url:'https://www.kfc.de/produkte/naehrwerte',kw:'kfc chicken'},
+  {n:'Subway',e:'🥖',d:'Nährwerte alle Belegungen',tag:'fast',l:'Fastfood',url:'https://www.subway.com/de-DE/MenuNutrition/Nutrition',kw:'subway sandwich'},
+  {n:"Domino's",e:'🍕',d:'Nährwerte nach Belag',tag:'fast',l:'Fastfood',url:'https://www.dominos.de/naehrwerte',kw:'dominos pizza'},
+  {n:'Pizza Hut',e:'🍕',d:'Nährwerttabellen',tag:'fast',l:'Fastfood',url:'https://www.pizzahut.de/ernaehrung',kw:'pizza hut'},
+  {n:'Nordsee',e:'🐟',d:'Fisch & Snacks',tag:'fast',l:'Fastfood',url:'https://www.nordsee.com/de/produkte/naehrwerte/',kw:'nordsee fisch'},
+  {n:'Starbucks',e:'☕',d:'Getränke & Speisen',tag:'fast',l:'Café',url:'https://www.starbucks.de/menu/menu-and-nutritional-information',kw:'starbucks kaffee'},
+  {n:'Rewe',e:'🛒',d:'Produktsuche & Nährwerte',tag:'super',l:'Supermarkt',url:'https://www.rewe.de/produkte/',kw:'rewe supermarkt'},
+  {n:'Edeka',e:'🛒',d:'Nährwerte & Produktinfos',tag:'super',l:'Supermarkt',url:'https://www.edeka.de/produkte/',kw:'edeka supermarkt'},
+  {n:'Lidl',e:'🛒',d:'Produktwelt & Nährwerte',tag:'super',l:'Supermarkt',url:'https://www.lidl.de/c/naehrwerte-und-zutaten/s10001285',kw:'lidl discounter'},
+  {n:'Aldi Süd',e:'🛒',d:'Produktinfos & Nährwerte',tag:'super',l:'Supermarkt',url:'https://www.aldi-sued.de/de/produkte.html',kw:'aldi discounter'},
+  {n:'Kaufland',e:'🛒',d:'Produktsuche & Nährwerte',tag:'super',l:'Supermarkt',url:'https://www.kaufland.de/produkte/',kw:'kaufland'},
+  {n:'Penny',e:'🛒',d:'Sortiment & Nährwerte',tag:'super',l:'Supermarkt',url:'https://www.penny.de/sortiment/',kw:'penny discounter'},
+  {n:'fddb.info',e:'📊',d:'Größte dt. Nährwertdatenbank',tag:'app',l:'Datenbank',url:'https://fddb.info/',kw:'fddb kalorien datenbank'},
+  {n:'Kalorien-Tabelle',e:'📋',d:'Nährwerte & Kalorien',tag:'app',l:'Datenbank',url:'https://www.kalorien-tabelle.de/',kw:'kalorien tabelle'},
+  {n:'MyFitnessPal',e:'💪',d:'Barcode & Datenbank',tag:'app',l:'App',url:'https://www.myfitnesspal.com/de/food/search',kw:'myfitnesspal fitness kalorien'},
+  {n:'Yazio',e:'🥗',d:'Deutsche Nährwert-App',tag:'app',l:'App',url:'https://www.yazio.com/de/kalorientabelle',kw:'yazio kalorien'},
+  {n:'Open Food Facts',e:'🌍',d:'Kostenlose offene Datenbank',tag:'gen',l:'Open Source',url:'https://de.openfoodfacts.org/',kw:'open food facts barcode'},
+  {n:'BLS Offiziell',e:'🏛️',d:'Offizielle Nährwerttabelle',tag:'gen',l:'Offiziell',url:'https://www.mri.bund.de/de/themen/blsplus/',kw:'bls offiziell'},
+];
+function renderBrands(){
+  const q=(document.getElementById('nutr-q')?.value||'').toLowerCase();
+  const out=document.getElementById('brand-out');const nores=document.getElementById('brand-nores');if(!out)return;
+  const filt=BRANDS.filter(b=>!q||b.n.toLowerCase().includes(q)||b.kw.includes(q)||b.d.toLowerCase().includes(q));
+  if(!filt.length){out.innerHTML='';nores.style.display='block';return}
+  nores.style.display='none';
+  const grps=[{k:'fast',t:'🍔 Fastfood & Restaurants'},{k:'super',t:'🛒 Supermärkte'},{k:'app',t:'📱 Apps & Datenbanken'},{k:'gen',t:'🏛️ Offizielle Quellen'}];
+  let h='';
+  grps.forEach(g=>{
+    const items=filt.filter(b=>b.tag===g.k);if(!items.length)return;
+    h+=`<div class="bcat">${g.t}</div>`;
+    h+=items.map(b=>`<div class="bc glass-card" onclick="window.open('${b.url}','_blank')"><div class="bc-logo">${b.e}</div><div style="flex:1;min-width:0"><div class="bc-name">${b.n}</div><div class="bc-desc">${b.d}</div><span class="bc-tag" style="background:rgba(124,111,255,.12);color:var(--p2)">${b.l}</span></div><div class="bc-arr">↗</div></div>`).join('');
+  });
+  out.innerHTML=h;
+}
+
+// ─── INJECT ───
+function pickSide(type,side){
+  injSides[type]=side;
+  const ids=type==='bolus'?['ij-bl','ij-br']:['ij-ball','ij-bar'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('sel-blue','sel-green')}});
+  const selId=type==='bolus'?(side==='links'?'ij-bl':'ij-br'):(side==='links'?'ij-ball':'ij-bar');
+  document.getElementById(selId)?.classList.add(type==='bolus'?'sel-blue':'sel-green');
+}
+function logInj(type){
+  if(!injSides[type]){toast('⚠️ Bitte Links oder Rechts wählen!');return}
+  injLog.unshift({type,side:injSides[type],time:TN()});
+  addEntry({type:'insulin',insulinType:type==='bolus'?'Bolus':'Basal',name:`${type==='bolus'?'💉 Bolus':'🌙 Basal'} (${injSides[type]})`,units:0});
+  renderInjLog();toast(`${type==='bolus'?'💉':'🌙'} ${type==='bolus'?'Bolus':'Basal'} eingeloggt!`);
+}
+function renderInjLog(){
+  const el=document.getElementById('inj-log');if(!el)return;
+  if(!injLog.length){el.innerHTML='<div style="padding:15px 0;text-align:center;color:var(--t3);font-size:11.5px">Noch keine Injektionen heute.</div>';return}
+  el.innerHTML=injLog.map(e=>`<div class="inj-entry"><div><div style="font-size:13px;font-weight:600">${e.type==='bolus'?'💉 Bolus':'🌙 Basal'} · ${e.side==='links'?'◀ Links':'Rechts ▶'}</div><div style="font-size:10.5px;color:var(--t3)">${e.type==='bolus'?'Bauch':'Oberschenkel'}</div></div><div style="text-align:right"><span style="font-size:9.5px;padding:2px 8px;border-radius:10px;font-weight:600;background:${e.type==='bolus'?'rgba(124,111,255,.15)':'rgba(45,212,168,.15)'};color:${e.type==='bolus'?'var(--p2)':'var(--gr)'}">${e.type==='bolus'?'Bolus':'Basal'}</span><div style="font-size:10px;color:var(--t3);margin-top:2px">${e.time} Uhr</div></div></div>`).join('');
+}
+
+// ─── TIPS ───
+const TIPS=[
+  {cls:'ok',i:'🔄',t:'Spritzstellen rotieren',txt:'Immer abwechseln! Gleiche Stelle → Verhärtungen → schlechte Insulinaufnahme.'},
+  {cls:'',i:'🌡️',t:'Insulin Temperatur',txt:'Auf Zimmertemperatur spritzen. Aus dem Kühlschrank, 5–10 Min warten.'},
+  {cls:'warn',i:'⚡',t:'Bolus – Bauch wirkt schnell',txt:'Bauch = schnellste Resorption. Ideal vor Mahlzeiten.'},
+  {cls:'danger',i:'🩸',t:'Hypo erkennen',txt:'Zittern, Schwitzen, Herzklopfen → sofort 15–20g KH. Dann messen!'},
+  {cls:'ok',i:'🧮',t:'KH korrekt berechnen',txt:'„Kohlenhydrate gesamt" auf der Verpackung nutzen.'},
+  {cls:'',i:'💉',t:'Nadel wechseln',txt:'Jede Injektion = neue Nadel! Stumpfe Nadeln schmerzen mehr.'},
+  {cls:'warn',i:'🏃',t:'Sport & Insulin',txt:'Sport senkt Blutzucker. Vorher messen, ggf. KH essen.'},
+  {cls:'danger',i:'🚨',t:'Hyper erkennen',txt:'Durst, häufiges Wasserlassen, Müdigkeit → Diabetologen kontaktieren.'},
+  {cls:'ok',i:'🌙',t:'Basal regelmäßig',txt:'Immer zur gleichen Uhrzeit. Seite täglich wechseln.'},
+];
+function renderTips(){const el=document.getElementById('tips-grid');if(!el)return;el.innerHTML=TIPS.map((t,i)=>`<div class="tip-card glass-card" style="animation:fadeUp .3s ${i*.04}s ease both"><div class="tip-ico">${t.i}</div><div class="tip-t">${t.t}</div><div class="tip-txt">${t.txt}</div></div>`).join('')}
+
+// ─── SUBSCRIPTION ───
+function refreshSub(){
+  const pnl={free:'🆓 Free',plus:'⭐ Plus',pro:'🚀 Pro'};
+  document.getElementById('sub-cur').textContent=pnl[ST.plan]||'Free';
+  const plans=[
+    {id:'free',n:'🆓 Free',pr:{mo:'0€',yr:'0€'},col:'var(--t1)',desc:'Für den Einstieg',feats:[{y:1,l:'Basic Dashboard'},{y:1,l:'7 Tage Verlauf'},{y:1,l:'Alle Tools'},{y:0,l:'Erweiterte Analytics'},{y:0,l:'Unbegrenzte Historie'}]},
+    {id:'plus',n:'⭐ Plus',pr:{mo:'4,99€',yr:'3,99€'},col:'var(--ye)',desc:'Für ernsthafte Tracker',hot:true,feats:[{y:1,l:'Alles aus Free'},{y:1,l:'Unbegrenzte Historie'},{y:1,l:'Erweiterte Charts'},{y:1,l:'CSV Export'},{y:1,l:'Aktivitäts-Heatmap'}]},
+    {id:'pro',n:'🚀 Pro',pr:{mo:'9,99€',yr:'7,99€'},col:'var(--p2)',desc:'Für Power-User',feats:[{y:1,l:'Alles aus Plus'},{y:1,l:'AI Insights'},{y:1,l:'PDF Export'},{y:1,l:'Cloud Sync'},{y:1,l:'Jahresstatistiken'}]},
+  ];
+  document.getElementById('plans-list').innerHTML=plans.map((p,pi)=>{
+    const isPro=p.id==='pro';const isPlus=p.id==='plus';
+    const bg=isPro?'linear-gradient(135deg,rgba(124,111,255,.12),rgba(61,158,255,.06))':isPlus?'linear-gradient(135deg,rgba(255,201,71,.08),rgba(255,144,82,.04))':'rgba(255,255,255,.03)';
+    const border=isPro?'rgba(124,111,255,.3)':isPlus?'rgba(255,201,71,.2)':'rgba(255,255,255,.07)';
+    return`<div class="plan-card" style="background:${bg};border-color:${border};animation:fadeUp .3s ${pi*.08}s ease both" onclick="${ST.plan!==p.id?`goPayment('${p.id}')`:''}" >
+      ${p.hot?`<div class="plan-pop" style="background:linear-gradient(135deg,var(--ye),#f59e0b);color:#000">⭐ BELIEBT</div>`:''}
+      ${isPro?`<div class="plan-pop" style="background:linear-gradient(135deg,var(--p),var(--bl));color:#fff;animation:pulseGlow 3s infinite">🚀 PREMIUM</div>`:''}
+      <div class="plan-name" style="color:${p.col}">${p.n}</div>
+      <div class="plan-price" style="color:${p.col}">${p.pr.mo}<span class="plan-pu"> / Monat</span></div>
+      <div class="plan-desc">${p.desc}</div>
+      <div>${p.feats.map(f=>`<div class="pf"><span class="${f.y?'pf-y':'pf-n'}">${f.y?'✓':'✗'}</span><span style="color:${f.y?'var(--t2)':'var(--t4)'}">${f.l}</span></div>`).join('')}</div>
+      <div style="margin-top:14px">${ST.plan===p.id?
+        `<div class="btn btn-s" style="justify-content:center;padding:11px;cursor:default;opacity:.6">✓ Aktueller Plan</div>`:
+        `<button class="btn ${isPro?'btn-p':isPlus?'btn-ye':'btn-s'}" onclick="event.stopPropagation();goPayment('${p.id}')" style="${isPro?'background:linear-gradient(135deg,var(--p),var(--bl))':''}">${p.id==='free'?'Downgraden':p.n+' wählen →'}</button>`}
+      </div>
+    </div>`}).join('');
+}
+
+// ─── PAYMENT ───
+function goPayment(plan){
+  prevScreen='app';payPlan=plan;payBilling='monthly';payMethod='card';
+  const pn={free:'🆓 Free',plus:'⭐ Plus · 4,99€',pro:'🚀 Pro · 9,99€'};
+  const pr={plus:{mo:'4,99€',yr:'3,99€'},pro:{mo:'9,99€',yr:'7,99€'},free:{mo:'0€',yr:'0€'}};
+  document.getElementById('pay-subtitle').textContent=pn[plan]||plan;
+  document.getElementById('pay-plan-name').textContent={free:'🆓 Free',plus:'⭐ Plus',pro:'🚀 Pro'}[plan];
+  document.getElementById('pay-price').innerHTML=(pr[plan]?.mo||'0€')+'<span style="font-size:13px;font-weight:400;color:var(--t2)"> / Monat</span>';
+  selPM('card');
+  show('payment');
+}
+function backFromPayment(){show('app')}
+function payBill(m){
+  payBilling=m;
+  const pr={plus:{mo:'4,99€',yr:'3,99€'},pro:{mo:'9,99€',yr:'7,99€'},free:{mo:'0€',yr:'0€'}};
+  const price=pr[payPlan]?.[m==='monthly'?'mo':'yr']||'0€';
+  document.getElementById('pay-price').innerHTML=price+'<span style="font-size:13px;font-weight:400;color:var(--t2)"> / '+(m==='monthly'?'Monat':'Monat (jährlich)')+'</span>';
+  document.getElementById('pbt-m').classList.toggle('on',m==='monthly');
+  document.getElementById('pbt-y').classList.toggle('on',m==='yearly');
+  document.getElementById('card-inputs').style.display=payMethod==='card'?'block':'none';
+}
+function selPM(m){
+  payMethod=m;
+  ['card','paypal','apple','google','sepa'].forEach(pm=>{
+    const el=document.getElementById('pm-'+pm);
+    if(el){el.classList.toggle('on',pm===m);const chk=el.querySelector('.pay-check');if(chk)chk.textContent=pm===m?'✓':'';}
+  });
+  document.getElementById('card-inputs').style.display=m==='card'?'block':'none';
+  document.getElementById('pay-btn-txt').textContent={card:'💳 Jetzt abonnieren',paypal:'🅿️ Mit PayPal bezahlen',apple:'🍎 Mit Apple Pay',google:'🔵 Mit Google Pay',sepa:'🏦 SEPA Lastschrift'}[m]||'💳 Jetzt abonnieren';
+}
+function doPayment(){
+  if(payPlan==='free'){ST.plan='free';saveS();refreshSb();refreshSub();show('app');toast('Free Plan aktiv');return}
+  const btn=document.getElementById('pay-btn');
+  btn.innerHTML='<span style="display:inline-block;animation:spin .8s linear infinite;font-size:16px">⟳</span> Wird verarbeitet...';
+  btn.style.opacity='.7';btn.style.pointerEvents='none';
+  setTimeout(()=>{
+    ST.plan=payPlan;saveS();
+    btn.innerHTML='<span>✓</span> Erfolgreich aktiviert!';
+    btn.style.background='linear-gradient(135deg,var(--gr),#1ab890)';
+    setTimeout(()=>{
+      refreshSb();refreshSub();show('app');
+      toast({plus:'⭐ Plus aktiviert! Viel Spaß!',pro:'🚀 Pro aktiviert! Alle Features freigeschaltet!'}[payPlan]||'Plan geändert',3000);
+    },1200);
+  },2000);
+}
+
+// ─── PROFILE ───
+function refreshProfile(){
+  const pnl={free:'🆓 Free Plan',plus:'⭐ Plus',pro:'🚀 Pro'};
+  document.getElementById('prof-av').textContent=CUN.charAt(0).toUpperCase();
+  document.getElementById('prof-nm').textContent=CUN;document.getElementById('prof-pl').textContent=pnl[ST.plan]||'🆓 Free';
+  document.getElementById('p-str').textContent=(ST.streak||1)+'d';document.getElementById('p-xp').textContent=ST.xp||0;document.getElementById('p-lv').textContent='Lv.'+(ST.level||1);
+}
+
+// ─── SETTINGS ───
+function exportData(){if(ST.plan==='free'){toast('📤 Nur mit Plus/Pro');return}const b=new Blob([JSON.stringify(ST.entries,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='companion.json';a.click();toast('📤 Exportiert!')}
+function clearData(){ST.entries=[];ST.streak=1;ST.xp=0;ST.level=1;gcMeal=[];injLog=[];saveS();refreshDash();refreshMeals();refreshAchievements();refreshProgress();toast('🗑️ Daten gelöscht')}
+function changeLang(l){document.body.style.direction=l==='ar'?'rtl':'ltr';toast('🌍 Sprache geändert')}
+
+// ─── DEV DASHBOARD ───
+function renderDev(){
+  const users=getU();const keys=Object.keys(users);
+  // Stats grid
+  let totalEntries=0,totalXP=0,proCount=0,plusCount=0;
+  keys.forEach(u=>{const s=getS(u)||{};totalEntries+=(s.entries||[]).length;totalXP+=(s.xp||0);if(s.plan==='pro')proCount++;if(s.plan==='plus')plusCount++;});
+  document.getElementById('dev-stats-grid').innerHTML=[
+    {lbl:'Accounts',val:keys.length,ico:'👥',col:'var(--p2)',bg:'rgba(124,111,255,.1)'},
+    {lbl:'Pro Nutzer',val:proCount,ico:'🚀',col:'var(--bl)',bg:'rgba(61,158,255,.1)'},
+    {lbl:'Plus Nutzer',val:plusCount,ico:'⭐',col:'var(--ye)',bg:'rgba(255,201,71,.1)'},
+    {lbl:'Einträge gesamt',val:totalEntries,ico:'📊',col:'var(--gr)',bg:'rgba(45,212,168,.1)'},
+    {lbl:'XP gesamt',val:totalXP.toLocaleString('de'),ico:'⚡',col:'var(--or)',bg:'rgba(255,144,82,.1)'},
+    {lbl:'Free Nutzer',val:keys.length-proCount-plusCount,ico:'🆓',col:'var(--t2)',bg:'rgba(255,255,255,.05)'},
+  ].map(s=>`<div class="dev-card glass-card" style="background:${s.bg}"><div style="font-size:22px;margin-bottom:8px">${s.ico}</div><div class="dev-stat" style="color:${s.col}">${s.val}</div><div style="font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-top:3px">${s.lbl}</div></div>`).join('');
+  // Table
+  document.getElementById('dev-tbody').innerHTML=keys.length?keys.map(u=>{
+    const s=getS(u)||{};const uData=users[u];
+    const pip={free:'pip-free',plus:'pip-plus',pro:'pip-pro'}[s.plan||'free']||'pip-free';
+    return`<tr>
+      <td style="font-weight:600;color:var(--t1)">${u}</td>
+      <td>${uData.name||'—'}</td>
+      <td><span class="pip ${pip}">${s.plan||'free'}</span></td>
+      <td>${(s.entries||[]).length}</td>
+      <td style="color:var(--or)">${s.streak||1}🔥</td>
+      <td style="color:var(--ye)">${s.xp||0} XP</td>
+      <td style="color:var(--t3)">${uData.created||'—'}</td>
+    </tr>`}).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:20px">Noch keine Accounts</td></tr>';
+  // Activity cards
+  document.getElementById('dev-activity').innerHTML=keys.map(u=>{
+    const s=getS(u)||{};const te=(s.entries||[]).filter(e=>e.date===T()).length;
+    return`<div class="glass-card" style="border-radius:var(--rsm);padding:13px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--bl));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${(users[u].name||u).charAt(0).toUpperCase()}</div><div style="font-size:12.5px;font-weight:700">${users[u].name||u}</div>${te>0?'<div class="dev-online" style="margin-left:auto"></div>':''}</div><div style="font-size:11px;color:var(--t3)">Heute: ${te} Einträge · ${s.plan||'free'}</div></div>`;
+  }).join('')||'<div style="color:var(--t3);font-size:12.5px">Keine Aktivität</div>';
+}
+
+// ─── ADD ENTRY ───
+function addEntry(entry){
+  ST.entries.unshift({...entry,id:Date.now(),date:T(),time:TN()});
+  ST.xp=(ST.xp||0)+20;ST.level=Math.floor((ST.xp||0)/500)+1;ST.streak=Math.max(ST.streak||1,1);
+  saveS();refreshSb();if(curPg==='dashboard')refreshDash();if(curPg==='meals')refreshMeals();
+}
+
+// ─── MODAL ───
+function openModal(id){
+  mKH=0;sKH=0;iU=0;mType='Frühstück';iType='Bolus';
+  const wg=ST.entries.find(e=>e.date===T()&&e.type==='water')?.glasses||0;tempW=wg;
+  const B={
+    addMeal:`<div class="modal-title">🍽️ Mahlzeit hinzufügen</div>
+      <div class="tpills"><div class="tp on" onclick="setMT('Frühstück',this)">☀️ Frühstück</div><div class="tp" onclick="setMT('Mittagessen',this)">🌤 Mittag</div><div class="tp" onclick="setMT('Abendessen',this)">🌙 Abend</div></div>
+      <div class="field"><label>Bezeichnung</label><input id="m-n" class="finp" placeholder="z.B. Haferflocken mit Banane"></div>
+      <div class="field"><label>Kohlenhydrate (g)</label><div class="stepper"><div class="step-b" onclick="adj('m',-5)">−</div><div class="step-v" id="m-kh-v">0g</div><div class="step-b" onclick="adj('m',5)">＋</div></div></div>
+      <div class="field"><label>Notiz</label><textarea id="m-nt" class="finp" rows="2" placeholder="Wie hat es geschmeckt?"></textarea></div>
+      <button class="btn btn-p" onclick="savMeal('meal')">Speichern ✓</button><button class="btn btn-s" onclick="closeModal()">Abbrechen</button>`,
+    addSnack:`<div class="modal-title">🍎 Snack hinzufügen</div>
+      <div class="field"><label>Bezeichnung</label><input id="sn-n" class="finp" placeholder="z.B. Apfel, Nüsse"></div>
+      <div class="field"><label>Kohlenhydrate (g)</label><div class="stepper"><div class="step-b" onclick="adj('sn',-5)">−</div><div class="step-v" id="sn-kh-v">0g</div><div class="step-b" onclick="adj('sn',5)">＋</div></div></div>
+      <button class="btn btn-p" onclick="savMeal('snack')">Speichern ✓</button><button class="btn btn-s" onclick="closeModal()">Abbrechen</button>`,
+    water:`<div class="modal-title">💧 Wasser tracken</div>
+      <div style="text-align:center;margin-bottom:8px"><div style="font-size:46px;font-weight:900;background:linear-gradient(135deg,var(--bl),#7dd3fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="wc">${tempW}</div><div style="font-size:11.5px;color:var(--t3)">Gläser (Ziel: ${ST.goals.water})</div></div>
+      <div class="wdots" id="wdots"></div>
+      <button class="btn btn-gr" onclick="savWater()">Bestätigen ✓</button><button class="btn btn-s" onclick="closeModal()">Schließen</button>`,
+    steps:`<div class="modal-title">🏃 Aktivität tracken</div>
+      <div class="field"><label>Schritte heute</label><input type="number" id="st-v" class="finp" placeholder="z.B. 6500"></div>
+      <div class="field"><label>Aktivitätstyp</label><select id="st-t" class="finp"><option>🚶 Spaziergang</option><option>🏃 Laufen</option><option>🚴 Fahrrad</option><option>🏊 Schwimmen</option><option>💪 Training</option><option>🧘 Yoga</option></select></div>
+      <div class="field"><label>Dauer (Min.)</label><input type="number" id="st-d" class="finp" placeholder="z.B. 30"></div>
+      <button class="btn btn-p" onclick="savSteps()">Speichern ✓</button><button class="btn btn-s" onclick="closeModal()">Abbrechen</button>`,
+    addNote:`<div class="modal-title">📝 Notiz</div>
+      <div class="field"><label>Notiz</label><textarea id="nt-t" class="finp" rows="5" placeholder="Wie fühlst du dich?"></textarea></div>
+      <button class="btn btn-p" onclick="savNote()">Speichern ✓</button><button class="btn btn-s" onclick="closeModal()">Abbrechen</button>`,
+    addInsulin:`<div class="modal-title">💉 Insulin-Log</div>
+      <div style="background:rgba(61,158,255,.08);border:1px solid rgba(61,158,255,.2);border-radius:var(--rsm);padding:10px 13px;margin-bottom:13px;font-size:11.5px;color:var(--t2)">ℹ️ Nur Dokumentation – keine Berechnung.</div>
+      <div class="tpills"><div class="tp on" onclick="setIT('Bolus',this)">💉 Bolus</div><div class="tp" onclick="setIT('Basal',this)">🌙 Basal</div></div>
+      <div class="field"><label>Einheiten</label><div class="stepper"><div class="step-b" onclick="adjI(-1)">−</div><div class="step-v" id="iu">0 IE</div><div class="step-b" onclick="adjI(1)">＋</div></div></div>
+      <div class="field"><label>Notiz</label><input id="in-nt" class="finp" placeholder="z.B. vor dem Frühstück"></div>
+      <button class="btn btn-p" onclick="savInsulin()">Dokumentieren ✓</button><button class="btn btn-s" onclick="closeModal()">Abbrechen</button>`,
+    addMood:`<div class="modal-title">😊 Stimmung</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px">
+        ${['😄','😊','😐','😔','😞'].map(m=>`<div class="glass-card" style="padding:13px 0;text-align:center;font-size:24px;cursor:pointer;transition:all .2s;border-radius:var(--rsm)" onmouseenter="this.style.transform='scale(1.1)'" onmouseleave="this.style.transform='scale(1)'" onclick="savMood('${m}')">${m}</div>`).join('')}
+      </div>
+      <button class="btn btn-s" onclick="closeModal()">Abbrechen</button>`,
+  };
+  document.getElementById('modal-body').innerHTML=B[id]||'';
+  document.getElementById('modal-bg').classList.add('on');
+  if(id==='water')renderWdots();
+}
+function closeModal(){document.getElementById('modal-bg').classList.remove('on')}
+function adj(type,n){if(type==='m'){mKH=Math.max(0,mKH+n);const el=document.getElementById('m-kh-v');if(el)el.textContent=mKH+'g'}else{sKH=Math.max(0,sKH+n);const el=document.getElementById('sn-kh-v');if(el)el.textContent=sKH+'g'}}
+function adjI(n){iU=Math.max(0,iU+n);const el=document.getElementById('iu');if(el)el.textContent=iU+' IE'}
+function setMT(t,el){mType=t;document.querySelectorAll('#modal-body .tp').forEach(p=>p.classList.remove('on'));el.classList.add('on')}
+function setIT(t,el){iType=t;document.querySelectorAll('#modal-body .tp').forEach(p=>p.classList.remove('on'));el.classList.add('on')}
+function renderWdots(){const el=document.getElementById('wdots');if(!el)return;el.innerHTML=Array.from({length:12},(_,i)=>`<div class="wd${i<tempW?' on':''}" onclick="setW(${i+1})">${i<tempW?'💧':'○'}</div>`).join('')}
+function setW(n){tempW=n;const el=document.getElementById('wc');if(el)el.textContent=n;renderWdots()}
+function savMeal(type){const isS=type==='snack';const nEl=document.getElementById(isS?'sn-n':'m-n');if(!nEl||!nEl.value.trim()){toast('❌ Namen eingeben');return}const kh=isS?sKH:mKH;const note=isS?'':(document.getElementById('m-nt')?.value||'');addEntry({type:isS?'snack':'meal',mealType:isS?'Snack':mType,name:nEl.value.trim(),kh,note});mKH=0;sKH=0;toast('🍽️ Gespeichert! +20 XP');closeModal()}
+function savWater(){const ex=ST.entries.find(e=>e.date===T()&&e.type==='water');if(ex){ex.glasses=tempW;saveS();if(curPg==='dashboard')refreshDash()}else addEntry({type:'water',name:tempW+' Gläser Wasser',glasses:tempW});toast('💧 Gespeichert!');closeModal()}
+function savSteps(){const v=parseInt(document.getElementById('st-v')?.value)||0;if(!v){toast('❌ Schritte eingeben');return}const at=document.getElementById('st-t')?.value||'🚶';const d=parseInt(document.getElementById('st-d')?.value)||0;const ex=ST.entries.find(e=>e.date===T()&&e.type==='steps');if(ex){ex.steps=v;ex.actType=at;saveS();if(curPg==='dashboard')refreshDash()}else addEntry({type:'steps',name:at+' – '+v.toLocaleString('de')+' Schritte',steps:v,actType:at,duration:d});toast('🏃 Gespeichert! +20 XP');closeModal()}
+function savNote(){const t=document.getElementById('nt-t')?.value.trim();if(!t){toast('❌ Notiz eingeben');return}addEntry({type:'note',name:t.slice(0,50),note:t});toast('📝 Gespeichert! +20 XP');closeModal()}
+function savInsulin(){const note=document.getElementById('in-nt')?.value||'';addEntry({type:'insulin',insulinType:iType,name:`${iType} – ${iU} IE`,units:iU,note});iU=0;toast('💉 Dokumentiert! +20 XP');closeModal()}
+function savMood(m){addEntry({type:'mood',name:'Stimmung: '+m,mood:m,kh:0});toast('😊 Gespeichert!');closeModal()}
+
+// ─── COUNTERS ───
+function animCounters(){[['cnt1',12400,''],[`cnt2`,48,'+'],[`cnt3`,94,'%']].forEach(([id,val,suf])=>{let i=0;const iv=setInterval(()=>{i++;const el=document.getElementById(id);if(el)el.textContent=Math.min(Math.round(i/80*val),val).toLocaleString('de')+suf;if(i>=80)clearInterval(iv)},16)})}
+
+// ═══════════════════════════════════════════
+// DEV DASHBOARD – VOLLSTÄNDIG
+// ═══════════════════════════════════════════
+
+const DEV_USER = 'antonio';
+const DEV_PASS = 'Westinslim4?';
+let devLogs = [];
+let devBroadcasts = [];
+let devExtraFoods = [];
+let curDevSection = 'overview';
+
+function devLogin(){
+  const u=(document.getElementById('dev-u').value||'').trim();
+  const p=document.getElementById('dev-p').value||'';
+  const e=document.getElementById('dev-err');
+  e.textContent='';
+  if(u!==DEV_USER||p!==DEV_PASS){
+    e.textContent='❌ Falsche Zugangsdaten. Zugriff verweigert.';
+    devLog('WARN','Fehlgeschlagener Login-Versuch: '+u);
+    return;
+  }
+  devLog('INFO','Dev-Login erfolgreich: '+u);
+  show('dev');
+  renderDevAll();
+}
+
+function devNav(section){
+  curDevSection=section;
+  document.querySelectorAll('.dev-nav-item').forEach(n=>n.classList.remove('on'));
+  const el=document.getElementById('dn-'+section);
+  if(el)el.classList.add('on');
+  document.querySelectorAll('.dev-section').forEach(s=>s.classList.remove('on'));
+  const sec=document.getElementById('dev-'+section);
+  if(sec)sec.classList.add('on');
+  const titles={overview:'📊 Übersicht',users:'👥 Nutzer verwalten',analytics:'📈 Analytics',content:'🍽️ Inhalte verwalten',settings:'⚙️ App-Einstellungen',logs:'📋 System-Logs',broadcast:'📢 Broadcast'};
+  const el2=document.getElementById('dev-page-title');
+  if(el2)el2.textContent=titles[section]||section;
+  if(section==='logs')renderDevLogs();
+  if(section==='users')renderDevUsers();
+  if(section==='content')renderDevContent();
+  if(section==='analytics')renderDevAnalytics();
+}
+
+function devLog(level,msg){
+  const now=new Date().toLocaleTimeString('de-DE');
+  devLogs.unshift({level,msg,time:now});
+  if(devLogs.length>100)devLogs.pop();
+}
+
+function renderDevAll(){
+  renderDevKPIs();
+  renderDevChart();
+  renderDevPlanDist();
+  renderDevLiveActivity();
+  renderDevUsers();
+  renderDevAnalytics();
+  renderDevContent();
+  renderDevLogs();
+  const el=document.getElementById('dev-last-refresh');
+  if(el)el.textContent='Aktualisiert: '+new Date().toLocaleTimeString('de-DE');
+}
+
+// ─── KPIs ───
+function renderDevKPIs(){
+  const users=getU();const keys=Object.keys(users);
+  let totalE=0,totalXP=0,proC=0,plusC=0,todayE=0;
+  keys.forEach(u=>{
+    const s=getS(u)||{};
+    totalE+=(s.entries||[]).length;
+    totalXP+=(s.xp||0);
+    if(s.plan==='pro')proC++;
+    if(s.plan==='plus')plusC++;
+    todayE+=(s.entries||[]).filter(e=>e.date===T()).length;
+  });
+  const freeC=keys.length-proC-plusC;
+  const kpis=[
+    {lbl:'Accounts',val:keys.length,ico:'👥',c:'var(--p2)',bg:'rgba(124,111,255,.1)'},
+    {lbl:'Heute aktiv',val:keys.filter(u=>(getS(u)?.entries||[]).some(e=>e.date===T())).length,ico:'🟢',c:'var(--gr)',bg:'rgba(45,212,168,.1)'},
+    {lbl:'Pro Nutzer',val:proC,ico:'🚀',c:'var(--bl)',bg:'rgba(61,158,255,.1)'},
+    {lbl:'Plus Nutzer',val:plusC,ico:'⭐',c:'var(--ye)',bg:'rgba(255,201,71,.1)'},
+    {lbl:'Free Nutzer',val:freeC,ico:'🆓',c:'var(--t2)',bg:'rgba(255,255,255,.05)'},
+    {lbl:'Einträge gesamt',val:totalE,ico:'📊',c:'var(--or)',bg:'rgba(255,144,82,.1)'},
+    {lbl:'Heute Einträge',val:todayE,ico:'📅',c:'var(--ro)',bg:'rgba(255,107,138,.1)'},
+    {lbl:'XP gesamt',val:totalXP.toLocaleString('de'),ico:'⚡',c:'var(--ye)',bg:'rgba(255,201,71,.1)'},
+  ];
+  const el=document.getElementById('dev-kpi-grid');
+  if(!el)return;
+  el.innerHTML=kpis.map(k=>`
+    <div class="glass-card" style="border-radius:var(--r);padding:16px;background:${k.bg};transition:all .25s;cursor:default">
+      <div style="font-size:20px;margin-bottom:7px">${k.ico}</div>
+      <div class="dev-stat-val" style="color:${k.c}">${k.val}</div>
+      <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-top:3px">${k.lbl}</div>
+    </div>`).join('');
+}
+
+// ─── CHART ───
+function renderDevChart(){
+  const users=getU();const keys=Object.keys(users);
+  const data=[];
+  const lbl=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=d.toDateString();
+    let cnt=0;
+    keys.forEach(u=>{cnt+=(getS(u)?.entries||[]).filter(e=>e.date===ds).length});
+    data.push(cnt);
+    lbl.push(['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]);
+  }
+  const mx=Math.max(...data,1);
+  const el=document.getElementById('dev-chart');
+  const ll=document.getElementById('dev-chart-labels');
+  if(!el)return;
+  el.innerHTML=data.map((v,i)=>{
+    const h=Math.max(v/mx*100,v>0?6:2);
+    const isToday=i===6;
+    return`<div class="dev-bar" style="height:${h}%;background:${isToday?'linear-gradient(0deg,#ef4444,#f87171)':'rgba(239,68,68,.3)'};border-radius:4px 4px 0 0;flex:1;min-height:3px" data-v="${v} Einträge" title="${v} Einträge"></div>`;
+  }).join('');
+  if(ll)ll.innerHTML=lbl.map(l=>`<div style="flex:1;text-align:center;font-size:9.5px;color:var(--t3)">${l}</div>`).join('');
+}
+
+// ─── PLAN DISTRIBUTION ───
+function renderDevPlanDist(){
+  const users=getU();const keys=Object.keys(users);
+  let pro=0,plus=0,free=0;
+  keys.forEach(u=>{const p=(getS(u)||{}).plan||'free';if(p==='pro')pro++;else if(p==='plus')plus++;else free++});
+  const total=Math.max(keys.length,1);
+  const el=document.getElementById('dev-plan-dist');if(!el)return;
+  el.innerHTML=[
+    {lbl:'Free',val:free,pct:Math.round(free/total*100),c:'var(--t2)',bg:'rgba(255,255,255,.08)'},
+    {lbl:'Plus ⭐',val:plus,pct:Math.round(plus/total*100),c:'var(--ye)',bg:'rgba(255,201,71,.2)'},
+    {lbl:'Pro 🚀',val:pro,pct:Math.round(pro/total*100),c:'var(--bl)',bg:'rgba(61,158,255,.2)'},
+  ].map(p=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:12.5px;font-weight:600;color:${p.c}">${p.lbl}</span>
+        <span style="font-size:12px;color:var(--t3)">${p.val} Nutzer · ${p.pct}%</span>
+      </div>
+      <div class="activity-bar"><div class="activity-fill" style="width:${p.pct}%;background:${p.bg}"></div></div>
+    </div>`).join('');
+}
+
+// ─── LIVE ACTIVITY ───
+function renderDevLiveActivity(){
+  const users=getU();const keys=Object.keys(users);
+  const el=document.getElementById('dev-live-activity');if(!el)return;
+  if(!keys.length){el.innerHTML='<div style="color:var(--t3);font-size:12.5px">Noch keine Nutzer.</div>';return}
+  el.innerHTML=keys.map(u=>{
+    const s=getS(u)||{};const uData=users[u];
+    const todayE=(s.entries||[]).filter(e=>e.date===T()).length;
+    const isActive=todayE>0;
+    const lastEntry=(s.entries||[])[0];
+    return`
+    <div class="glass-card" style="border-radius:var(--rsm);padding:13px;border-color:${isActive?'rgba(45,212,168,.2)':'var(--b1)'}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--bl));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${(uData.name||u).charAt(0).toUpperCase()}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${uData.name||u}</div><div style="font-size:10px;color:var(--t3)">${u}</div></div>
+        ${isActive?`<div class="dev-online"></div>`:''}
+      </div>
+      <div style="font-size:11px;color:var(--t3);margin-bottom:5px">Heute: <span style="color:${isActive?'var(--gr)':'var(--t3)'};font-weight:600">${todayE} Einträge</span></div>
+      <div class="activity-bar"><div class="activity-fill" style="width:${Math.min(todayE*20,100)}%"></div></div>
+      <div style="font-size:10px;color:var(--t3);margin-top:6px">Plan: <span class="pip pip-${s.plan||'free'}">${s.plan||'free'}</span> · Streak: ${s.streak||0}🔥</div>
+      ${lastEntry?`<div style="font-size:10px;color:var(--t3);margin-top:3px">Letzter Eintrag: ${lastEntry.time||'—'}</div>`:''}
+      <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
+        <button onclick="devSetPlan('${u}','pro')" class="dev-action-btn dev-btn-blue" style="font-size:10px;padding:4px 9px">→ Pro</button>
+        <button onclick="devSetPlan('${u}','plus')" class="dev-action-btn dev-btn-yellow" style="font-size:10px;padding:4px 9px">→ Plus</button>
+        <button onclick="devSetPlan('${u}','free')" class="dev-action-btn" style="font-size:10px;padding:4px 9px;background:rgba(255,255,255,.05);border:1px solid var(--b1);color:var(--t2)">→ Free</button>
+        <button onclick="devDeleteUser('${u}')" class="dev-action-btn dev-btn-red" style="font-size:10px;padding:4px 9px">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── USERS TABLE ───
+function renderDevUsers(){
+  const users=getU();let keys=Object.keys(users);
+  const q=(document.getElementById('dev-user-search')?.value||'').toLowerCase();
+  if(q)keys=keys.filter(u=>u.toLowerCase().includes(q)||(users[u].name||'').toLowerCase().includes(q));
+  const el=document.getElementById('dev-users-tbody');if(!el)return;
+  if(!keys.length){el.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--t3);padding:20px">Keine Nutzer gefunden</td></tr>';return}
+  el.innerHTML=keys.map(u=>{
+    const s=getS(u)||{};const uData=users[u];
+    const isActive=(s.entries||[]).some(e=>e.date===T());
+    const pip={free:'pip-free',plus:'pip-plus',pro:'pip-pro'}[s.plan||'free']||'pip-free';
+    return`<tr>
+      <td>${isActive?`<div class="dev-online" style="margin:0 auto"></div>`:'<div style="width:7px;height:7px;border-radius:50%;background:var(--s3);margin:0 auto"></div>'}</td>
+      <td style="font-weight:600;color:var(--t1)">${u}</td>
+      <td>${uData.name||'—'}</td>
+      <td><span class="pip ${pip}">${s.plan||'free'}</span></td>
+      <td>${(s.entries||[]).length}</td>
+      <td style="color:var(--or)">${s.streak||0}🔥</td>
+      <td style="color:var(--ye)">${s.xp||0}</td>
+      <td style="color:var(--t3);font-size:11px">${uData.created||'—'}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button onclick="devSetPlan('${u}','pro')" class="dev-action-btn dev-btn-blue" style="font-size:10.5px;padding:4px 9px">🚀 Pro</button>
+          <button onclick="devSetPlan('${u}','plus')" class="dev-action-btn dev-btn-yellow" style="font-size:10.5px;padding:4px 9px">⭐ Plus</button>
+          <button onclick="devSetPlan('${u}','free')" class="dev-action-btn" style="font-size:10.5px;padding:4px 9px;background:rgba(255,255,255,.05);border:1px solid var(--b1);color:var(--t2)">🆓</button>
+          <button onclick="devResetUser('${u}')" class="dev-action-btn dev-btn-yellow" style="font-size:10.5px;padding:4px 9px">🔄</button>
+          <button onclick="devDeleteUser('${u}')" class="dev-action-btn dev-btn-red" style="font-size:10.5px;padding:4px 9px">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── USER ACTIONS ───
+function devSetPlan(username,plan){
+  const s=getS(username)||{};
+  s.plan=plan;
+  ls.set('s_'+username,JSON.stringify(s));
+  devLog('INFO',`Plan von "${username}" geändert zu: ${plan}`);
+  toast(`✅ ${username} → ${plan}`);
+  renderDevAll();
+  // Update live app if this is the current user
+  if(username===CU){ST.plan=plan;refreshSb();refreshSub()}
+}
+
+function devDeleteUser(username){
+  if(!confirm(`Nutzer "${username}" wirklich löschen?`))return;
+  const users=getU();
+  delete users[username];
+  saveU(users);
+  ls.del('s_'+username);
+  ls.del('ob_'+username);
+  devLog('WARN',`Nutzer gelöscht: ${username}`);
+  toast(`🗑️ ${username} gelöscht`);
+  renderDevAll();
+}
+
+function devResetUser(username){
+  if(!confirm(`Alle Daten von "${username}" zurücksetzen?`))return;
+  const s=getS(username)||{};
+  s.entries=[];s.streak=1;s.xp=0;s.level=1;
+  ls.set('s_'+username,JSON.stringify(s));
+  devLog('WARN',`Daten zurückgesetzt: ${username}`);
+  toast(`🔄 ${username} zurückgesetzt`);
+  renderDevAll();
+}
+
+function devExportUsers(){
+  const users=getU();
+  let csv='Benutzername,Name,Plan,Einträge,XP,Streak,Registriert\n';
+  Object.keys(users).forEach(u=>{
+    const s=getS(u)||{};
+    csv+=`${u},${users[u].name||''},${s.plan||'free'},${(s.entries||[]).length},${s.xp||0},${s.streak||0},${users[u].created||''}\n`;
+  });
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='companion-users.csv';a.click();
+  devLog('INFO','CSV-Export erstellt');
+  toast('📤 CSV exportiert!');
+}
+
+// ─── ANALYTICS ───
+function renderDevAnalytics(){
+  const users=getU();const keys=Object.keys(users);
+  let allEntries=[];
+  keys.forEach(u=>{allEntries=allEntries.concat(getS(u)?.entries||[])});
+
+  // Top meals
+  const mealCounts={};
+  allEntries.filter(e=>e.type==='meal'||e.type==='snack').forEach(e=>{mealCounts[e.name]=(mealCounts[e.name]||0)+1});
+  const topMeals=Object.entries(mealCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const el1=document.getElementById('dev-top-meals');
+  if(el1)el1.innerHTML=topMeals.length?topMeals.map(([n,c])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1)">
+      <div style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">${n}</div>
+      <div style="font-size:12px;font-weight:700;color:var(--p2)">${c}×</div>
+    </div>`).join(''):'<div style="color:var(--t3);font-size:12px">Noch keine Daten</div>';
+
+  // Peak times
+  const hours={};
+  allEntries.forEach(e=>{if(e.time){const h=parseInt(e.time.split(':')[0]);hours[h]=(hours[h]||0)+1}});
+  const peakHours=Object.entries(hours).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const el2=document.getElementById('dev-peak-times');
+  if(el2)el2.innerHTML=peakHours.length?peakHours.map(([h,c])=>`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--t2)">${h}:00 – ${h}:59 Uhr</span><span style="color:var(--or);font-weight:700">${c} Einträge</span></div>
+      <div class="activity-bar"><div class="activity-fill" style="width:${Math.round(c/Math.max(...Object.values(hours))*100)}%;background:linear-gradient(90deg,var(--or),var(--ye))"></div></div>
+    </div>`).join(''):'<div style="color:var(--t3);font-size:12px">Noch keine Daten</div>';
+
+  // Global KH stats
+  const khEntries=allEntries.filter(e=>(e.type==='meal'||e.type==='snack')&&e.kh>0);
+  const avgKH=khEntries.length?Math.round(khEntries.reduce((s,e)=>s+(e.kh||0),0)/khEntries.length):0;
+  const maxKH=khEntries.length?Math.max(...khEntries.map(e=>e.kh||0)):0;
+  const totalKH=khEntries.reduce((s,e)=>s+(e.kh||0),0);
+  const el3=document.getElementById('dev-global-stats');
+  if(el3)el3.innerHTML=[
+    {lbl:'Ø KH pro Eintrag',val:avgKH+'g',c:'var(--bl)'},{lbl:'Max KH Eintrag',val:maxKH+'g',c:'var(--ro)'},
+    {lbl:'KH gesamt',val:totalKH+'g',c:'var(--gr)'},{lbl:'Meal-Einträge',val:khEntries.length,c:'var(--p2)'},
+  ].map(s=>`<div class="glass-card" style="border-radius:var(--rsm);padding:14px;text-align:center"><div style="font-size:22px;font-weight:900;color:${s.c};letter-spacing:-.5px">${s.val}</div><div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:3px">${s.lbl}</div></div>`).join('');
+}
+
+// ─── CONTENT ───
+function renderDevContent(){
+  const allFoods=[...FOODS,...devExtraFoods];
+  const el=document.getElementById('dev-food-list');
+  const cnt=document.getElementById('food-count');
+  if(cnt)cnt.textContent=allFoods.length;
+  if(el)el.innerHTML=allFoods.map((f,i)=>`
+    <div class="glass-card" style="border-radius:var(--rxs);padding:9px;display:flex;align-items:center;gap:7px">
+      <span style="font-size:18px">${f.e}</span>
+      <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.n}</div><div style="font-size:10px;color:var(--t3)">${f.kh}g KH</div></div>
+      ${i>=FOODS.length?`<button onclick="devExtraFoods.splice(${i-FOODS.length},1);renderDevContent()" style="background:none;border:none;color:var(--ro);cursor:pointer;font-size:13px">✕</button>`:''}
+    </div>`).join('');
+
+  const tl=document.getElementById('dev-tips-list');
+  if(tl)tl.innerHTML=TIPS.map((t,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--b1)">
+      <span style="font-size:16px">${t.i}</span>
+      <div style="flex:1;font-size:12.5px;color:var(--t2)">${t.t}</div>
+      <span style="font-size:10px;padding:2px 7px;border-radius:6px;background:var(--s3);color:var(--t3)">${t.cls||'standard'}</span>
+    </div>`).join('');
+}
+
+function devAddFood(){
+  const n=document.getElementById('new-food-name')?.value.trim();
+  const e=document.getElementById('new-food-emoji')?.value.trim();
+  const kh=parseInt(document.getElementById('new-food-kh')?.value)||0;
+  const c=document.getElementById('new-food-cat')?.value||'getreide';
+  if(!n){toast('❌ Name eingeben');return}
+  devExtraFoods.push({n,e:e||'🍽️',kh,c});
+  document.getElementById('new-food-name').value='';
+  document.getElementById('new-food-emoji').value='';
+  document.getElementById('new-food-kh').value='';
+  renderDevContent();
+  devLog('INFO',`Lebensmittel hinzugefügt: ${n} (${kh}g KH)`);
+  toast(`✅ ${n} hinzugefügt!`);
+}
+
+function devAddTip(){
+  const t=document.getElementById('new-tip-text')?.value.trim();
+  if(!t){toast('❌ Tipp eingeben');return}
+  TIPS.push({cls:'',i:'💡',t,txt:t});
+  document.getElementById('new-tip-text').value='';
+  renderDevContent();
+  devLog('INFO','Neuer Tipp hinzugefügt');
+  toast('✅ Tipp hinzugefügt!');
+}
+
+// ─── LOGS ───
+function renderDevLogs(){
+  const el=document.getElementById('dev-log-list');if(!el)return;
+  if(!devLogs.length){el.innerHTML='<span style="color:var(--t3)">Keine Logs vorhanden.</span>';return}
+  el.innerHTML=devLogs.map(l=>{
+    const c={INFO:'var(--gr)',WARN:'var(--ye)',ERROR:'var(--ro)'}[l.level]||'var(--t2)';
+    return`<div style="margin-bottom:3px"><span style="color:var(--t3)">[${l.time}]</span> <span style="color:${c};font-weight:700">[${l.level}]</span> <span style="color:rgba(255,255,255,.6)">${l.msg}</span></div>`;
+  }).join('');
+}
+
+function devClearLogs(){devLogs=[];renderDevLogs();toast('🗑️ Logs geleert')}
+
+// ─── DANGEROUS ACTIONS ───
+function devResetAllData(){
+  if(!confirm('ACHTUNG: Alle Nutzerdaten löschen? Diese Aktion kann nicht rückgängig gemacht werden!'))return;
+  if(!confirm('Wirklich ALLE Daten löschen?'))return;
+  const users=getU();
+  Object.keys(users).forEach(u=>{
+    const s=getS(u)||{};s.entries=[];s.streak=1;s.xp=0;s.level=1;ls.set('s_'+u,JSON.stringify(s));
+  });
+  devLog('ERROR','ALLE Nutzerdaten wurden gelöscht');
+  toast('🗑️ Alle Daten gelöscht');
+  renderDevAll();
+}
+
+function devResetPlan(){
+  if(!confirm('Alle Nutzer auf Free downgraden?'))return;
+  const users=getU();
+  Object.keys(users).forEach(u=>{const s=getS(u)||{};s.plan='free';ls.set('s_'+u,JSON.stringify(s))});
+  devLog('WARN','Alle Nutzer auf Free downgegradet');
+  toast('⬇️ Alle auf Free gesetzt');
+  renderDevAll();
+  if(CU){ST.plan='free';refreshSb();refreshSub()}
+}
+
+// ─── BROADCAST ───
+function devSendBroadcast(){
+  const title=document.getElementById('bc-title')?.value.trim();
+  const msg=document.getElementById('bc-msg')?.value.trim();
+  const target=document.getElementById('bc-target')?.value||'all';
+  if(!title||!msg){toast('❌ Titel und Nachricht eingeben');return}
+  devBroadcasts.unshift({title,msg,target,time:new Date().toLocaleString('de-DE')});
+  devLog('INFO',`Broadcast gesendet an "${target}": ${title}`);
+  const el=document.getElementById('dev-bc-history');
+  if(el)el.innerHTML=devBroadcasts.map(b=>`
+    <div style="padding:11px 0;border-bottom:1px solid var(--b1)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700">${b.title}</div>
+        <span style="font-size:10px;color:var(--t3)">${b.time}</span>
+      </div>
+      <div style="font-size:12px;color:var(--t2);margin-bottom:4px">${b.msg}</div>
+      <span style="font-size:10px;background:var(--pgs);color:var(--p2);padding:2px 8px;border-radius:8px">→ ${b.target}</span>
+    </div>`).join('');
+  if(document.getElementById('bc-title'))document.getElementById('bc-title').value='';
+  if(document.getElementById('bc-msg'))document.getElementById('bc-msg').value='';
+  toast('📢 Broadcast gesendet!');
+  // Show toast in app too if logged in
+  if(target==='all'||(target===ST.plan&&CU)){
+    setTimeout(()=>toast(`📢 ${title}: ${msg.slice(0,40)}`),500);
+  }
+}
+
+// ─── SETTINGS ROW in App → opens devlogin ───
+function openDevAccess(){show('devlogin');document.getElementById('dev-u').value='';document.getElementById('dev-p').value='';document.getElementById('dev-err').textContent=''}
+
+// ─── AUTO LOGIN ───
+(function init(){
+  try{
+    const last=ls.get('last');
+    if(last){const u=getU();if(u[last]){CU=last;CUN=u[last].name||last;const s=getS(last);if(s)ST={...ST,...s};const ob=ls.get('ob_'+last);ob?launch():showOnboard();return}}
+  }catch(e){}
+  animCounters();show('landing');
+})();
+</script>
+</body>
+</html>
